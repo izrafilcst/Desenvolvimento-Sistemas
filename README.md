@@ -40,54 +40,138 @@ python src/app.py
 
 O app abre em http://127.0.0.1:5000. A API está documentada em [docs/api.md](docs/api.md), e o [Guia de reprodução](docs/guia-de-reproducao.md) traz cada passo com a explicação e os problemas comuns.
 
-### Tutorial: ligar o sistema com o mapa ao vivo
+### Tutorial: ligar o sistema com o mapa ao vivo (Linux)
 
-Você vai usar dois terminais: um para o app e outro para o simulador. Os comandos abaixo são para o PowerShell, no Windows; no Linux, no macOS ou no Git Bash, os equivalentes estão logo depois.
+Você vai usar dois terminais: um para o app e outro para o simulador. Os comandos são de bash e valem também para macOS e Git Bash. Eu os rodei num Linux com Python 3.12.3. No Windows, a versão do PowerShell está no fim desta seção.
 
-**1. Na primeira vez, prepare o ambiente** (na raiz do repositório):
+Precisa de Python 3.12 ou mais novo com o módulo `venv`. No Debian e no Ubuntu, se o `python3 -m venv` reclamar do `ensurepip`, instale com `sudo apt install python3-venv`.
+
+**1. Na primeira vez, prepare o ambiente** (na raiz do repositório, terminal 1):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest -q
+```
+
+Todos os testes devem passar: a última linha é só `N passed`. A suíte leva mais de um minuto.
+
+**2. Gere o token do gateway.** O token é a senha que o simulador (e, depois, o gateway real) usa para mandar sinais à API. O app e o simulador precisam do mesmo valor, e ele não fica guardado em arquivo nenhum, só na variável de ambiente do terminal:
+
+```bash
+export MESHTRACKER_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+echo "$MESHTRACKER_TOKEN"
+```
+
+O `echo` mostra o valor para você copiá-lo para o terminal 2. Sem token, o app sobe, mas a API de sinais responde sempre 401 (R11).
+
+**3. Na primeira vez, crie os dados da demo** (o seed não usa o token):
+
+```bash
+python src/demo_seed.py
+```
+
+O seed cria 5 operadores e as operações Alfa (encerrada), Bravo (em curso, alimentada pelo simulador) e Charlie (planejada e vazia). Ele também cria os usuários `organizador` e `observador` e imprime as senhas **uma única vez**: anote-as agora, porque o banco guarda só o hash e não dá para ler a senha depois. Para escolher as senhas em vez de aceitar as geradas, veja [Valores que você gera ou descobre](#valores-que-você-gera-ou-descobre).
+
+**4. Terminal 1, o app** (o mesmo terminal dos passos anteriores, que já tem o ambiente e o token):
+
+```bash
+python src/app.py
+```
+
+O aviso `WARNING: This is a development server` é esperado. Deixe o terminal aberto.
+
+**5. Terminal 2, o simulador:**
+
+```bash
+cd caminho/do/repositório
+source .venv/bin/activate
+export MESHTRACKER_TOKEN="o-mesmo-token"
+python src/simulador.py --url http://127.0.0.1:5000 --parar MT-03 --apos 20
+```
+
+O simulador imprime uma linha por sinal: `201 gravado` é posição aceita, `202 descartado` é o MT-99, que não está inscrito, e `200 duplicado` é um pacote que ele reenvia de propósito (R8). O `--parar MT-03 --apos 20` corta os sinais do MT-03 depois de 20 s: ele fica atrasado depois de 60 s sem sinal e perdido depois de 120 s. No teste no Linux, a Coruja (MT-03) ficou atrasada aos 63 s e perdida aos 121 s.
+
+**6. No navegador**, abra http://127.0.0.1:5000, entre como `organizador` com a senha do passo 3 e vá em Operações → Operação Bravo → Abrir mapa. Você deve ver cinco setas se movendo, o painel de operadores ao lado e o contador de descartados subindo por causa do MT-99.
+
+**Para desligar**, aperte Ctrl+C nos dois terminais. **Para recomeçar do zero**, apague `instance/meshtracker.db` e rode o seed de novo.
+
+### Valores que você gera ou descobre
+
+O app não traz senha nem token no código: tudo isto você cria ou define na primeira execução. Rode os comandos abaixo na raiz do repositório, com o ambiente virtual ativo.
+
+| Valor | De onde vem | Onde fica | Se perdeu |
+|---|---|---|---|
+| Token do gateway (`MESHTRACKER_TOKEN`) | Você gera, no passo 2 | Só na variável de ambiente de cada terminal. Não vai para o banco nem para arquivo | Leia do terminal ou do app em execução (abaixo). Se não achar, gere outro e reinicie o app e o simulador |
+| Senha de `organizador` e `observador` | O seed gera e imprime uma vez, ou você define antes do seed | Só o hash, em `instance/meshtracker.db` | Não dá para recuperar. Crie outro usuário ou recomece do zero |
+| Login e papel dos usuários | O seed (`organizador` e `observador`) ou o comando `criar-usuario` | Tabela `usuario` do banco | Liste com o comando abaixo |
+| Chave de sessão do Flask | O app cria sozinho na primeira execução | `instance/.secret_key` | Nada a fazer. Se o arquivo for apagado, o app cria outra e as sessões abertas deixam de valer |
+| Número de cada operação | O seed numera na ordem: Alfa 1, Bravo 2, Charlie 3 | Banco | Aparece no endereço da página, como em `/operacoes/2/mapa` |
+
+**Ver o token que o terminal tem:**
+
+```bash
+echo "${MESHTRACKER_TOKEN:-vazio}"
+```
+
+**Ver o token que o app em execução está usando** (só no Linux, no mesmo usuário que subiu o app). Serve quando você perdeu o terminal onde gerou o token:
+
+```bash
+tr '\0' '\n' < /proc/$(pgrep -fx 'python src/app.py')/environ | grep '^MESHTRACKER_TOKEN=' | cut -d= -f2
+```
+
+Sem saída, o app subiu sem token. Se você subiu com `--porta`, troque o padrão do `pgrep` pela linha inteira, por exemplo `'python src/app.py --porta 5001'`.
+
+**Conferir se o app aceita o token do seu terminal:**
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:5000/api/v1/situacao -H "Authorization: Bearer $MESHTRACKER_TOKEN"
+```
+
+200 (ou 404, se nenhuma operação estiver em curso) quer dizer que o token vale. 401 quer dizer que o terminal e o app têm valores diferentes, ou que o app subiu sem token.
+
+**Listar os usuários e os papéis:**
+
+```bash
+python -c "import sqlite3; [print(l, p) for l, p in sqlite3.connect('instance/meshtracker.db').execute('select login, papel from usuario')]"
+```
+
+A saída é uma linha por usuário (`organizador organizador`, `observador observador`). As senhas não aparecem, porque o banco só guarda o hash.
+
+**Escolher as senhas em vez de aceitar as geradas** (antes do seed, com no mínimo 8 caracteres cada). Nesse caso o seed não imprime senha nenhuma:
+
+```bash
+export MESHTRACKER_SENHA_ORGANIZADOR="escolha-uma-senha"
+export MESHTRACKER_SENHA_OBSERVADOR="escolha-outra-senha"
+python src/demo_seed.py
+```
+
+**Criar outro usuário** (papel `organizador` ou `observador`; o comando pede a senha duas vezes, e ela não aparece na tela):
+
+```bash
+python src/app.py criar-usuario ana.lima observador
+```
+
+**Perdi a senha do organizador.** Não há como lê-la. Você tem duas saídas: criar outro usuário organizador com o comando acima, ou recomeçar do zero, o que apaga operadores, operações e sinais. O `criar-usuario` não pede login, então só quem tem acesso ao shell da máquina consegue usá-lo.
+
+### Tutorial no Windows (PowerShell)
+
+Os mesmos seis passos, com a sintaxe do PowerShell:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python -m pytest -q
-```
 
-Todos os testes devem passar. Se o PowerShell recusar o `Activate.ps1`, rode antes `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-
-**2. Na primeira vez, crie o token do gateway e os dados da demo:**
-
-```powershell
-python -c "import secrets; print(secrets.token_urlsafe(24))"
-$env:MESHTRACKER_TOKEN = "cole-o-token-aqui"
+$env:MESHTRACKER_TOKEN = python -c "import secrets; print(secrets.token_urlsafe(24))"
+$env:MESHTRACKER_TOKEN
 python src/demo_seed.py
-```
-
-O seed cria 5 operadores e as operações Alfa (encerrada), Bravo (em curso, alimentada pelo simulador) e Charlie (planejada e vazia). Ele também cria os usuários `organizador` e `observador` e imprime as senhas uma única vez: anote-as. Guarde o token também, porque ele é pedido em toda sessão nova do terminal.
-
-**3. Terminal 1, o app:**
-
-```powershell
-.venv\Scripts\Activate.ps1
-$env:MESHTRACKER_TOKEN = "o-mesmo-token"
 python src/app.py
 ```
 
-**4. Terminal 2, o simulador:**
-
-```powershell
-.venv\Scripts\Activate.ps1
-$env:MESHTRACKER_TOKEN = "o-mesmo-token"
-python src/simulador.py --url http://127.0.0.1:5000 --parar MT-03 --apos 20
-```
-
-O simulador imprime uma linha por sinal. O `--parar MT-03 --apos 20` corta os sinais do MT-03 depois de 20 s: ele fica atrasado depois de 60 s sem sinal e perdido depois de 120 s.
-
-**5. No navegador**, abra http://127.0.0.1:5000, entre como `organizador` e vá em Operações → Operação Bravo → Abrir mapa.
-
-**Para desligar**, aperte Ctrl+C nos dois terminais. **Para recomeçar do zero**, apague `instance/meshtracker.db` e rode o seed de novo.
-
-No Linux, no macOS e no Git Bash, a ativação é `source .venv/bin/activate` (Git Bash: `source .venv/Scripts/activate`), e a variável se define com `export MESHTRACKER_TOKEN="o-mesmo-token"`. O resto é igual.
+No terminal 2, ative o ambiente, defina `$env:MESHTRACKER_TOKEN = "o-mesmo-token"` e rode `python src/simulador.py --url http://127.0.0.1:5000 --parar MT-03 --apos 20`. Se o PowerShell recusar o `Activate.ps1`, rode antes `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. No Git Bash, a ativação é `source .venv/Scripts/activate`. Os comandos da seção "Valores que você gera ou descobre" que usam `/proc` e `pgrep` só existem no Linux.
 
 ### Para mexer no layout e no front
 
