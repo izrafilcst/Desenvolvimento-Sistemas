@@ -5,54 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>MeshTracker Central</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>MeshTracker Central, Demo Day</title>
 <style>
-/* ===== TEMA: CARTA DE CAMPO (troque as cores e as fontes aqui) ===== */
+/* Deck do Demo Day (15/12/2026) no estilo "Carta de Campo". Roteiro: roteiro-demo-day.md.
+   Fontes em vendor/fonts (ver vendor/ORIGEM.md): a sala não precisa de internet. */
+@font-face{font-family:'Big Shoulders Display';src:url(vendor/fonts/big-shoulders-display-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(vendor/fonts/ibm-plex-sans-latin.woff2) format('woff2');font-weight:100 700;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(vendor/fonts/ibm-plex-mono-500-latin.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(vendor/fonts/ibm-plex-mono-600-latin.woff2) format('woff2');font-weight:600;font-display:swap}
+
+/* ===== TEMA: CARTA DE CAMPO ===== */
 :root{
   --stage-bg:#0c0e09; --slide-bg:transparent;
-  --khaki:#e6dfc3; --khaki-2:#a39d82; --linha:rgba(230,223,195,.13); --fundo:#161a11;
-  --ativo:#7bd88f; --atrasado:#f2c14e; --perdido:#ff5a4e;
-  --display:'Big Shoulders Display','Reserva Display','Impact',sans-serif;
-  --mono:'IBM Plex Mono','Cascadia Mono',Consolas,'Courier New',monospace;
+  --khaki:#e6dfc3; --khaki-2:#a39d82; --linha:rgba(230,223,195,.13); --fio:rgba(230,223,195,.3); --fundo:#161a11;
+  /* estados e recusa: a mesma tabela do DESIGN.md (mapa, lista e deck) */
+  --ativo:#1a7f37; --atrasado:#d4a72c; --perdido:#d1242f; --sem:#6e7781; --verm:#ff6b5e;
+  --display:'Big Shoulders Display','Arial Narrow',sans-serif;
+  --texto:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --mono:'IBM Plex Mono',Consolas,'Courier New',monospace;
 }
-/* Reserva sem internet: fonte condensada do sistema, reduzida para caber no mesmo espaco do Big Shoulders */
-@font-face{font-family:'Reserva Display';src:local('Impact'),local('Arial Narrow'),local('Bahnschrift');font-weight:100 900;font-stretch:75% 100%;size-adjust:86%}
 *{margin:0;padding:0;box-sizing:border-box}
 ::selection{background:var(--khaki);color:var(--fundo)}
 
-/* ===== BASE DO PALCO FIXO 1920x1080 (viewport-base.css, inteiro) ===== */
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
-.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
-.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
-.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
-.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
-img,video,canvas,svg{max-width:100%;max-height:100%}
-.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+/* ===== PALCO FIXO 1920x1080, ESCALADO POR INTEIRO ===== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:radial-gradient(1200px 800px at 78% 40%,#20271a 0%,#161a11 60%,#10130c 100%)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg);color:var(--khaki);font:400 30px/1.45 var(--texto)}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+.slide.saindo{visibility:visible;opacity:1}
+img,svg{max-width:none;max-height:none}
 @media print{
   html,body{width:1920px;height:auto;overflow:visible;background:#fff}
   .deck-viewport{position:static;overflow:visible;background:#fff}
   .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
   .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
-  .slide:last-child{break-after:auto;page-break-after:auto}
-  .deck-controls{display:none!important}
+  .slide:last-of-type{break-after:auto;page-break-after:auto}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
 
-/* ===== CARTA: grade, curvas, emblema, leitura, varredura ===== */
-.deck-stage{background:radial-gradient(1200px 800px at 78% 40%,#20271a 0%,#161a11 60%,#10130c 100%)}
-.slide{color:var(--khaki);font-family:var(--mono)}
-.slide.saindo{visibility:visible;opacity:1}
-#fundo{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#fundo .grade{position:absolute;inset:-240px;background-image:linear-gradient(var(--linha) 1px,transparent 1px),linear-gradient(90deg,var(--linha) 1px,transparent 1px);background-size:240px 240px}
-#fundo .cv{position:absolute;left:740px;top:-60px;width:1300px;height:1200px;opacity:.55}
-#fundo .cv svg{width:1300px;height:1200px;max-width:none;max-height:none;overflow:visible}
-#fundo .cv path{fill:none;stroke:var(--khaki-2);stroke-width:1.6;stroke-dasharray:1 1}
-.coord{position:absolute;top:96px;font:500 22px/1 var(--mono);letter-spacing:.14em;color:var(--khaki-2);white-space:nowrap}
+/* dois passos (slides de demo): o passo 1 vem antes da troca de aba, o 2 na volta */
+.slide[data-passo="1"] [data-s="2"],.slide[data-passo="2"] [data-s="1"]{display:none}
+
+/* ===== CARTA: grade, curvas de nível, emblema, leitura, varredura ===== */
+.carta{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.carta .grade{position:absolute;inset:-240px;background-image:linear-gradient(var(--linha) 1px,transparent 1px),linear-gradient(90deg,var(--linha) 1px,transparent 1px);background-size:240px 240px}
+.carta .cv{position:absolute;left:740px;top:-60px;width:1300px;height:1200px;opacity:.55}
+.carta .cv svg{width:1300px;height:1200px;overflow:visible}
+.carta .cv path{fill:none;stroke:var(--khaki-2);stroke-width:1.6;stroke-dasharray:1 1}
+.coord{position:absolute;top:92px;font:500 26px/1 var(--mono);letter-spacing:.1em;color:var(--khaki-2);white-space:nowrap}
 .crd{left:124px}.leitura{right:120px;color:var(--khaki)}
-.emb{position:absolute;left:0;top:0;width:300px;height:300px;max-width:none;max-height:none;overflow:visible;transform-origin:0 0}
+.emb{position:absolute;left:0;top:0;width:300px;height:300px;overflow:visible;transform-origin:0 0}
 .emb .anel{fill:none;stroke:var(--khaki);stroke-width:10;transition:stroke .6s}
 .emb .pulso{fill:none;stroke:var(--khaki);stroke-width:3;transform-origin:150px 150px;animation:pulso 2.6s ease-out infinite;transition:stroke .6s}
 .emb .seta{fill:var(--khaki);transform-origin:150px 150px;transition:fill .6s}
@@ -65,22 +67,36 @@ img,video,canvas,svg{max-width:100%;max-height:100%}
 #varre.volta::after{transform:scaleX(-1)}
 #escala{position:absolute;left:0;right:0;bottom:0;height:8px;z-index:4;background:rgba(230,223,195,.10)}
 #escala i{display:block;height:100%;width:0;background:var(--khaki-2);transition:width .8s cubic-bezier(.16,1,.3,1)}
-#escala::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/7 - 2px),var(--fundo) calc(100%/7 - 2px),var(--fundo) calc(100%/7))}
+#escala::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/17 - 2px),var(--fundo) calc(100%/17 - 2px),var(--fundo) calc(100%/17))}
 
-/* ===== TIPOGRAFIA E PEÇAS COMUNS ===== */
-.t{position:absolute;left:120px;font:800 condensed 112px/.92 var(--display);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+/* ===== TIPOGRAFIA ===== */
+.t{position:absolute;left:120px;top:196px;margin:0;font:800 112px/.92 var(--display);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
 .t em{font-style:normal;color:transparent;-webkit-text-stroke:3px var(--khaki)}
-.p{position:absolute;font:400 30px/1.45 var(--mono)}
-.p b{font-weight:600}.nb{white-space:nowrap}.mudo{color:var(--khaki-2)}
-.cod{font:800 condensed 1em/1 var(--display)}
-.ae{position:relative;display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:14px;vertical-align:-2px;border:4px solid currentColor}
-.ae::after{content:"";position:absolute;inset:-5px;border:2px solid currentColor;border-radius:50%;opacity:0;animation:pulsoae 2.8s ease-out infinite}
-.ae.sem{border-style:dashed;color:var(--khaki-2)}.ae.sem::after{display:none}
-.ativo{color:var(--ativo)}.atrasado{color:var(--atrasado)}.perdido{color:var(--perdido)}
-.slide:not(.active) .ae::after{animation:none}
-.selo{position:absolute;left:120px;bottom:60px;padding:14px 26px 14px 22px;border:2px solid var(--khaki);font:600 28px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;background:rgba(22,26,17,.72)}
+.p{position:absolute;margin:0;font:400 32px/1.42 var(--texto);text-wrap:pretty}
+b,strong{font-weight:600}
+.mudo{color:var(--khaki-2)}
+.nb{white-space:nowrap}
+.d{font-family:var(--mono);font-weight:500;font-size:.93em;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rec{color:var(--verm)}
+.cod{font:800 1em/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.r{display:inline-block;min-width:84px;padding:4px 10px 2px;text-align:center;border:2px solid var(--khaki);font:600 26px/1.2 var(--mono);letter-spacing:0;white-space:nowrap}
+.r.rec{border-color:var(--verm);color:var(--verm)}
+.chip{display:inline-block;padding:5px 12px 3px;border:2px solid var(--khaki);font:600 26px/1.15 var(--texto);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.chip.cheio{background:var(--khaki);color:var(--fundo)}
+.chip.trac{border-style:dashed;border-color:var(--khaki-2);color:var(--khaki)}
+
+/* selo de estado do operador (DESIGN.md): cor, forma e texto */
+.est{display:inline-flex;align-items:center;gap:10px;padding:6px 12px 4px;font:600 26px/1.15 var(--texto);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.est::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:currentColor}
+.est.ativo{background:var(--ativo);color:#fff}.est.atrasado{background:var(--atrasado);color:#0b0b0b}
+.est.perdido{background:var(--perdido);color:#fff}.est.sem{background:var(--sem);color:#fff}
+.est.perdido::before{width:14px;height:14px;background:none;border:3px solid currentColor}
+
+/* selo da demo ao vivo */
+.selo{position:absolute;left:120px;bottom:60px;padding:14px 26px 14px 22px;border:2px solid var(--khaki);font:600 28px/1 var(--texto);letter-spacing:.12em;text-transform:uppercase;background:rgba(22,26,17,.72)}
 .selo i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--khaki);margin-right:18px;vertical-align:1px;animation:piscar 2s ease-in-out infinite}
-/* quadro de carta: marcas de corte, regua de coordenadas, janela revelada por clip-path */
+
+/* quadro de carta: marcas de corte, régua sem números, janela revelada por clip-path */
 .quadro{position:absolute;margin:0}
 .quadro::before{content:"";position:absolute;left:0;right:0;top:-18px;height:12px;background:repeating-linear-gradient(90deg,var(--khaki-2) 0 1px,transparent 1px 100px) 0 100%/100% 12px no-repeat,repeating-linear-gradient(90deg,var(--khaki-2) 0 1px,transparent 1px 20px) 0 100%/100% 6px no-repeat}
 .quadro .rv{position:absolute;left:-18px;top:0;bottom:0;width:12px;background:repeating-linear-gradient(0deg,var(--khaki-2) 0 1px,transparent 1px 100px) 100% 0/12px 100% no-repeat,repeating-linear-gradient(0deg,var(--khaki-2) 0 1px,transparent 1px 20px) 100% 0/6px 100% no-repeat}
@@ -89,109 +105,207 @@ img,video,canvas,svg{max-width:100%;max-height:100%}
  linear-gradient(var(--khaki),var(--khaki)) 100% 0/24px 2px,linear-gradient(var(--khaki),var(--khaki)) 100% 0/2px 24px,
  linear-gradient(var(--khaki),var(--khaki)) 0 100%/24px 2px,linear-gradient(var(--khaki),var(--khaki)) 0 100%/2px 24px,
  linear-gradient(var(--khaki),var(--khaki)) 100% 100%/24px 2px,linear-gradient(var(--khaki),var(--khaki)) 100% 100%/2px 24px;background-repeat:no-repeat}
-.cl{position:absolute;font:500 16px/1 var(--mono);letter-spacing:.1em;color:var(--khaki-2);white-space:nowrap}
-.cl.h{left:50%;top:-44px;transform:translateX(-50%)}
-.cl.v{left:-46px;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
-.janela{position:relative;overflow:hidden;background:#fff;box-shadow:0 22px 56px rgba(0,0,0,.5)}
-.janela img{display:block;max-width:none;max-height:none;height:auto}
-.quadro figcaption{position:absolute;left:0;top:100%;margin-top:22px;font:500 20px/1.3 var(--mono);letter-spacing:.06em;color:var(--khaki-2);white-space:nowrap}
-.anot{position:absolute;border:3px solid var(--perdido);border-radius:3px}
-.anot span{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);padding:5px 10px;background:var(--khaki);color:var(--fundo);font:600 18px/1 var(--mono);white-space:nowrap}
-.anot span b{color:#b3261e}
-.hr{position:absolute;height:0;border-top:1px solid var(--khaki-2);opacity:.6}
+.janela{position:relative;overflow:hidden;background:#0c0d0d}
+.janela img{display:block;height:auto}
+.quadro figcaption{position:absolute;left:0;top:100%;margin-top:20px;font:400 26px/1.3 var(--texto);color:var(--khaki-2);white-space:nowrap}
+.anot{position:absolute;border:3px solid var(--perdido)}
+.anot span{position:absolute;left:-3px;top:calc(100% + 8px);padding:5px 10px 4px;background:var(--khaki);color:var(--fundo);font:600 26px/1.1 var(--texto);white-space:nowrap}
+.mrc{position:absolute;z-index:2;width:44px;height:44px;margin:-22px 0 0 -22px;display:flex;align-items:center;justify-content:center;background:var(--khaki);color:var(--fundo);font:600 26px/1 var(--mono)}
+.mrc.i{position:static;display:inline-flex;width:38px;height:38px;margin:0 10px 0 0;vertical-align:-6px}
+
+/* marcos: fio no topo, ponto no começo (como um ponto de passagem na carta) */
+.marcos{position:absolute;display:grid;column-gap:56px;row-gap:44px;list-style:none}
+.marcos>li{position:relative;padding-top:36px;font-size:32px;line-height:1.4;text-wrap:pretty}
+.marcos>li::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--khaki-2)}
+.marcos>li::after{content:"";position:absolute;left:0;top:-7px;width:16px;height:16px;border-radius:50%;background:var(--khaki);border:3px solid var(--fundo)}
+
+/* linhas de razão: cabeça à esquerda, frase à direita */
+.linhas{position:absolute}
+.ln{display:grid;grid-template-columns:var(--c,330px) 1fr;column-gap:40px;align-items:baseline;padding:24px 0 26px;border-top:2px solid var(--fio)}
+.ln:last-child{border-bottom:2px solid var(--fio)}
+.ln h3{font:800 44px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.ln p{font-size:34px;line-height:1.4;text-wrap:pretty}
+
+/* elo: nós ligados por uma linha */
+.elo{position:absolute;left:120px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr)}
+.elo .no{position:relative;padding:62px 32px 0 0}
+.elo .no::before{content:"";position:absolute;left:14px;right:0;top:13px;height:3px;background:repeating-linear-gradient(90deg,var(--khaki-2) 0 14px,transparent 14px 26px)}
+.elo .no:last-child::before{display:none}
+.elo .no::after{content:"";position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:4px solid var(--khaki);background:var(--fundo)}
+.elo .no.eu::after{left:-10px;top:-10px;width:50px;height:50px;border-width:8px}
+.elo h3{font:800 50px/1 var(--display);text-transform:uppercase;letter-spacing:.01em;margin-bottom:14px}
+.elo p{font-size:32px;line-height:1.35}
+.elo.seta .no::before{right:46px;background:var(--khaki-2)}
+.elo.seta .no .ponta{position:absolute;right:26px;top:3px;border-left:24px solid var(--khaki-2);border-top:12px solid transparent;border-bottom:12px solid transparent}
 
 /* ===== SLIDE 1 ===== */
-.s1-tit{top:228px;left:120px;font-size:236px;line-height:.82;font-weight:900}
-.s1-sub{left:124px;top:660px;width:960px;font-size:31px}
-.dois{position:absolute;left:1160px;top:652px;width:640px;list-style:none;font-size:26px;line-height:1.42}
-.dois li{position:relative;padding-left:44px}.dois li+li{margin-top:26px}
-.dois li::before{content:"";position:absolute;left:0;top:7px;width:22px;height:22px;border:2px solid var(--khaki-2);border-radius:50%}
-.dois li::after{content:"";position:absolute;left:11px;top:2px;width:2px;height:32px;background:var(--khaki-2);box-shadow:-11px 15px 0 0 transparent}
-.legenda{position:absolute;left:124px;top:924px;display:flex;gap:46px;font-size:22px;letter-spacing:.12em;text-transform:uppercase}
-.legenda .ae{color:inherit}
-.autor{position:absolute;right:120px;top:912px;text-align:right;font-size:22px;line-height:1.6;letter-spacing:.1em;color:var(--khaki-2)}
+.s1-tit{top:206px;font-size:236px;line-height:.82;font-weight:900}
+.s1-sub{left:124px;top:640px;width:900px;font-size:36px;line-height:1.38}
+.s1-aviso{left:124px;top:822px;width:900px;font-size:30px;color:var(--khaki-2)}
+.s1-prob{left:1120px;top:646px;width:680px;grid-template-columns:1fr}
+.autor{position:absolute;left:124px;top:968px;font:500 26px/1 var(--texto);letter-spacing:.08em;text-transform:uppercase;color:var(--khaki-2);white-space:nowrap}
 .autor b{color:var(--khaki);font-weight:600}
-.marca{position:absolute;left:124px;top:992px;font-size:20px;letter-spacing:.1em;color:var(--khaki-2);text-transform:uppercase}
 
-/* ===== SLIDES 2 A 4 (demo ao vivo) ===== */
-.lista{position:absolute;list-style:none;font-size:28px;line-height:1.35}
-.lista li{display:flex;gap:22px;align-items:baseline;padding:11px 0;border-top:1px solid var(--linha)}
-.lista li:last-child{border-bottom:1px solid var(--linha)}
-.lista .r{flex:none;width:76px;padding:3px 0;text-align:center;border:1.5px solid var(--khaki);font:600 24px/1.2 var(--mono)}
-.lista .un{margin-left:auto;font-size:20px;letter-spacing:.1em;color:var(--khaki-2);white-space:nowrap}
-.num{font:800 condensed 1.5em/.9 var(--display);letter-spacing:.01em}
-.tempo{position:absolute;left:120px;top:484px;width:880px}
-.tempo .tr{display:flex;width:680px;height:22px;margin-top:62px}
-.tempo .seg{flex:1;height:100%;transform-origin:left}
-.tempo .seg.ativo{background:var(--ativo)}.tempo .seg.atrasado{background:var(--atrasado)}.tempo .seg.perdido{background:var(--perdido)}
-.tempo .seg+.seg{margin-left:3px}
-.tempo .tk{position:absolute;top:0;font:500 20px/1.1 var(--mono);color:var(--khaki);text-align:center;transform:translateX(-50%);white-space:nowrap}
-.tempo .tk::after{content:"";display:block;margin:8px auto 0;width:1px;height:34px;background:var(--khaki)}
-.tempo .rot{display:flex;margin-top:16px;font-size:28px;line-height:1.25}
-.tempo .rot>div{flex:none;width:226.7px}.tempo .rot small{display:block;font-size:22px;color:var(--khaki-2)}
-.tempo .rot .ult{flex:none;width:200px;color:var(--khaki-2)}
-.resp{position:absolute;display:grid;grid-template-columns:130px 1fr;column-gap:22px;align-items:center;font-size:25px;line-height:1.35}
-.resp .cod{font-size:68px;color:var(--khaki)}
-.codes{position:absolute;display:grid;grid-template-columns:1fr 1fr 1.4fr;column-gap:30px;left:120px;width:900px}
-.codes>div{position:relative;padding-top:34px;font-size:24px;line-height:1.35}
+/* ===== HIPÓTESES ===== */
+.hips{position:absolute;left:120px;top:352px;width:1680px}
+.hp{display:grid;grid-template-columns:170px 1fr 360px;column-gap:40px;align-items:center;min-height:152px;padding:16px 0;border-top:2px solid var(--fio)}
+.hp:last-child{border-bottom:2px solid var(--fio)}
+.hp .n{font:900 104px/.85 var(--display);color:transparent;-webkit-text-stroke:2px var(--khaki)}
+.hp p{font-size:34px;line-height:1.38;text-wrap:pretty}
+.hp .meta{justify-self:end;display:flex;align-items:baseline;gap:14px;font:800 128px/.9 var(--display);text-transform:uppercase}
+.hp .meta small{font:400 30px/1 var(--texto);text-transform:none;color:var(--khaki-2)}
+.hp .meta .u{font-size:64px}
+.hp .meta.teste{font:400 32px/1.2 var(--texto);text-transform:none;color:var(--khaki-2)}
+
+/* ===== RECORTE ===== */
+h3.col{position:absolute;font:800 60px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.rota{position:absolute}
+.rota ul{list-style:none}
+.rota .fio{position:absolute;left:11px;top:14px;bottom:60px;width:2px;background:var(--khaki-2);transform-origin:top}
+.rota li{position:relative;padding-left:64px;font-size:32px;line-height:1.38}.rota li+li{margin-top:34px}
+.rota li::before{content:"";position:absolute;left:0;top:8px;width:24px;height:24px;border-radius:50%;background:var(--khaki);border:5px solid var(--fundo)}
+.rota .inc{display:block;margin-bottom:6px;font:800 46px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.rota .inc .d{margin-left:14px;font-size:28px;font-weight:500;color:var(--khaki-2);vertical-align:4px}
+.caixa{position:absolute;border:3px dashed var(--khaki-2);padding:14px 36px 28px}
+.caixa ul{list-style:none}
+.caixa li{padding:12px 0;border-bottom:1px solid var(--fio);font-size:34px;line-height:1.3}
+.caixa p{margin-top:24px;font-size:30px;line-height:1.4}
+
+/* ===== ADRs ===== */
+.adr-t{font-size:92px;line-height:.94}
+.adr-t em{display:block;margin-bottom:14px;font-size:136px;line-height:.86;-webkit-text-stroke-width:3px}
+.decidi{left:120px;width:700px;padding-top:24px;border-top:4px solid var(--khaki);font-size:40px;line-height:1.3;font-weight:600}
+.decidi .mudo{font-weight:400}
+.adr{left:900px;top:206px;width:900px}
+.adr .ln{--c:250px;padding:26px 0 30px}
+.adr .ln h3{font-size:40px;line-height:1.02}
+.adr .ln p{font-size:31px;line-height:1.42}
+.seq{position:absolute;left:120px;display:flex;align-items:center;gap:58px}
+.seq i{position:relative;padding:8px 16px 6px;border:2px solid var(--khaki);font:500 30px/1.2 var(--mono);font-style:normal}
+.seq i+i::before{content:"";position:absolute;left:-52px;top:calc(50% - 1px);width:42px;height:2px;background:var(--khaki-2)}
+.seq i+i::after{content:"";position:absolute;left:-16px;top:calc(50% - 8px);border-left:13px solid var(--khaki-2);border-top:8px solid transparent;border-bottom:8px solid transparent}
+
+/* códigos sobre um fio, com ponto */
+.codes{position:absolute;display:grid;column-gap:36px}
+.codes>div{position:relative;padding-top:36px;font-size:28px;line-height:1.35;text-wrap:pretty}
 .codes>div::before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;background:var(--khaki-2)}
 .codes>div::after{content:"";position:absolute;left:0;top:-7px;width:16px;height:16px;border-radius:50%;background:var(--khaki);border:3px solid var(--fundo)}
-.codes .cod{display:block;font-size:100px;color:var(--khaki);margin-bottom:10px}
+.codes .cod{display:block;margin-bottom:10px;font-size:104px;color:var(--khaki)}
+.codes .cod.rec{color:var(--verm)}
 
-/* ===== SLIDE 5 ===== */
-.dec{position:absolute;left:120px;width:800px;display:grid;grid-template-columns:84px 1fr;column-gap:20px}
-.dec .n{font:900 condensed 96px/.85 var(--display);color:transparent;-webkit-text-stroke:2px var(--khaki)}
-.dec h3{font:800 condensed 54px/1 var(--display);text-transform:uppercase;letter-spacing:.01em;margin-bottom:12px}
-.dec p{font-size:25px;line-height:1.42;color:var(--khaki)}
-.perfil{position:absolute;left:1020px;top:338px;width:780px}
-.perfil .lin{display:flex;align-items:center;height:46px;font-size:24px}
-.perfil .lb{flex:none;width:84px;color:var(--khaki-2)}
+/* ===== DEMO ===== */
+.meta-g{position:absolute;left:112px;top:438px;display:flex;align-items:baseline;gap:20px;font:900 330px/.8 var(--display);text-transform:uppercase}
+.meta-g .u{font-size:150px}
+.olhe{left:1040px;top:470px;width:760px;font-size:46px;line-height:1.3}
+.olhe b{font-weight:700}
+.lista{position:absolute;list-style:none}
+.lista li{display:flex;gap:24px;align-items:baseline;padding:14px 0;border-top:2px solid var(--fio);font-size:32px;line-height:1.3}
+.lista li:last-child{border-bottom:2px solid var(--fio)}
+.lista .un{margin-left:auto;font-size:28px;color:var(--khaki-2);white-space:nowrap}
+.res{left:120px;top:440px;width:880px;font:800 76px/.96 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.apoio{font-size:28px;line-height:1.4;color:var(--khaki-2)}
+
+/* o que olhar no mapa (slide 9) */
+.olhar{position:absolute;left:1040px;top:440px;width:760px;list-style:none}
+.olhar li{display:grid;grid-template-columns:150px 1fr;column-gap:28px;align-items:center;min-height:132px;padding:12px 0;border-top:2px solid var(--fio);font-size:34px;line-height:1.35}
+.olhar li:last-child{border-bottom:2px solid var(--fio)}
+.fxm{display:flex;width:150px;border:2px solid var(--khaki-2)}
+.fxm i{position:relative;flex:1;height:44px;border-right:1px solid var(--fio)}
+.fxm i:last-child{border-right:0}
+.fxm i::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%}
+.fxm .fp::after{border:3px solid var(--verm)}.fxm .fa::after{border:3px dashed var(--atrasado)}
+.fxm .fv::after{background:var(--ativo)}.fxm .fs::after{background:var(--sem)}
+.fxm .fx::after{border-radius:0;border:2px solid var(--khaki-2);width:12px;height:12px;margin:-6px 0 0 -6px}
+.mk{position:relative;width:56px;height:56px;margin-left:44px;border:7px solid var(--perdido);border-radius:50%}
+.mk::after{content:"";position:absolute;inset:-18px;--c:var(--verm);background:
+ linear-gradient(var(--c),var(--c)) 0 0/14px 3px,linear-gradient(var(--c),var(--c)) 0 0/3px 14px,
+ linear-gradient(var(--c),var(--c)) 100% 0/14px 3px,linear-gradient(var(--c),var(--c)) 100% 0/3px 14px,
+ linear-gradient(var(--c),var(--c)) 0 100%/14px 3px,linear-gradient(var(--c),var(--c)) 0 100%/3px 14px,
+ linear-gradient(var(--c),var(--c)) 100% 100%/14px 3px,linear-gradient(var(--c),var(--c)) 100% 100%/3px 14px;background-repeat:no-repeat}
+
+/* régua da R9: o estado sai do tempo desde o último sinal */
+.tempo{position:absolute;left:120px;top:418px;width:900px;height:210px}
+.tempo .tr{position:absolute;left:0;top:66px;width:660px;height:24px;display:flex;gap:3px}
+.tempo .seg{flex:1;transform-origin:left}
+.tempo .seg.ativo{background:var(--ativo)}.tempo .seg.atrasado{background:var(--atrasado)}.tempo .seg.perdido{background:var(--perdido)}
+.tempo .tk{position:absolute;top:0;transform:translateX(-50%);font:500 26px/1 var(--mono);white-space:nowrap}
+.tempo .tk::after{content:"";display:block;width:2px;height:32px;margin:8px auto 0;background:var(--khaki)}
+.tempo .col{position:absolute;top:110px;width:220px}
+.tempo .col small{display:block;margin-top:10px;font-size:28px;line-height:1.2;color:var(--khaki-2)}
+.tempo .fora-eixo{left:690px;top:58px;width:210px;padding:52px 0 0 24px;border-left:2px dashed var(--fio)}
+.r9{position:absolute;left:120px;top:650px;width:880px;display:flex;align-items:baseline;gap:22px;font-size:30px;line-height:1.3}
+.r9 .cod{font-size:120px;line-height:.8}
+.resp{position:absolute;left:120px;width:880px;display:grid;grid-template-columns:120px 1fr;column-gap:24px;align-items:baseline;font-size:30px;line-height:1.35}
+.resp .cod{font-size:68px}
+
+/* ===== TESTES POR REGRA ===== */
+.total{position:absolute;left:120px;top:400px;width:680px}
+.total .cod{display:block;font-size:180px;line-height:.86;text-transform:uppercase}
+.total p{margin-top:24px;font-size:34px;line-height:1.4}
+.perfil{position:absolute;left:870px;top:360px;width:930px}
+.perfil .lin{display:grid;grid-template-columns:78px 390px 1fr;align-items:center;height:56px;padding:8px 0;border-top:1px solid var(--fio)}
+.perfil .lin:last-child{border-bottom:1px solid var(--fio)}
+.perfil .lb{font:500 28px/1 var(--mono);color:var(--khaki-2)}
+.perfil .nm{font-size:28px;line-height:1.1}
 .perfil .tr{display:flex;align-items:center;gap:14px}
-.perfil .b{display:block;height:26px;width:calc(var(--v)*13px);background:rgba(163,157,130,.5);transform-origin:left}
-.perfil .ct{min-width:44px}
-.perfil .hl .lb{color:var(--khaki);font-weight:600}.perfil .hl .b{background:var(--khaki)}
-.perfil .hl .ct{font:800 condensed 44px/1 var(--display);color:var(--khaki)}
-.perfil .hl .nt{white-space:nowrap;margin-left:4px;font-size:22px;letter-spacing:.08em;color:var(--khaki-2)}
-.total{position:absolute;left:1020px;top:888px;width:780px;font-size:28px;line-height:1.3}
-.total .cod{font-size:84px;vertical-align:-8px}
+.perfil .b{display:block;height:24px;width:calc(var(--v)*10.4px);background:rgba(163,157,130,.55);transform-origin:left}
+.perfil .ct{font:800 36px/1 var(--display)}
+.perfil .hl .lb,.perfil .hl .nm{color:var(--khaki);font-weight:600}
+.perfil .hl .b{background:var(--khaki)}
+.perfil .hl .ct{font-size:48px}
 
-/* ===== SLIDE 6 ===== */
-.itens{position:absolute;list-style:none;font-size:30px;line-height:1.4}
-.itens li{position:relative;padding-left:56px}.itens li+li{margin-top:34px}
-.itens li::before{content:"";position:absolute;left:0;top:8px;width:26px;height:26px;border:2px solid var(--khaki-2);border-radius:50%}
-.itens li::after{content:"";position:absolute;left:12px;top:2px;width:2px;height:38px;background:var(--khaki-2);box-shadow:0 0 0 0 transparent}
-.rota{position:absolute;font-size:30px;line-height:1.4}
-.rota ul{list-style:none}
-.rota .fio{position:absolute;left:11px;top:14px;bottom:84px;width:2px;background:var(--khaki-2);transform-origin:top}
-.rota li{position:relative;padding-left:64px}.rota li+li{margin-top:34px}
-.rota li::before{content:"";position:absolute;left:0;top:8px;width:24px;height:24px;border-radius:50%;background:var(--khaki);border:5px solid var(--fundo)}
-.rota .data{display:block;font:800 condensed 46px/1 var(--display);letter-spacing:.02em;color:var(--khaki);margin-bottom:6px}
+/* ===== SEGURANÇA ===== */
+.achados{position:absolute;left:120px;top:352px;width:1680px;list-style:none}
+.achados li{display:grid;grid-template-columns:120px 1fr 620px;column-gap:32px;align-items:center;min-height:96px;padding:12px 0;border-top:2px solid var(--fio)}
+.achados li:last-child{border-bottom:2px solid var(--fio)}
+.achados .tx{font-size:32px;line-height:1.3}
+.achados .fim{font-size:28px;line-height:1.3;color:var(--khaki-2)}
+.achados .fim .chip{margin-right:14px;color:var(--khaki)}
+.achados .fim .chip.cheio{color:var(--fundo)}
 
-/* ===== SLIDE 7 ===== */
-.s7-tit{top:300px;font-size:236px;line-height:.82;font-weight:900}
-.s7-sub{top:556px;font-size:150px;line-height:.9}
-.pistas{position:absolute;left:124px;top:900px;width:1560px;display:flex;flex-wrap:wrap;gap:16px 46px;font-size:24px;letter-spacing:.06em;color:var(--khaki-2)}
+/* ===== O QUE MUDOU ===== */
+.cab{position:absolute;font:800 48px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
 
-/* ===== NOTAS (tecla N), EDICAO (tecla E) ===== */
-#painel{display:none;position:fixed;left:0;right:0;bottom:0;height:27vh;min-height:150px;z-index:1000;overflow:auto;padding:14px 32px 18px;background:#0c0e09;border-top:1px solid var(--khaki-2);color:var(--khaki);font:400 18px/1.5 var(--mono)}
+/* ===== PRÓXIMOS PASSOS ===== */
+.cx{position:absolute;padding:18px 26px 16px;border:2px solid var(--khaki);font:600 32px/1.25 var(--texto)}
+.cx.trac{border-style:dashed;border-color:var(--khaki-2);font-weight:500}
+.cx .d{display:block;margin-top:6px;font-size:28px;color:var(--khaki-2)}
+.liga{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
+.liga path{fill:none;stroke:var(--khaki-2);stroke-width:3}
+.liga .trac{stroke-dasharray:14 12}
+.liga .ponta{fill:var(--khaki-2);stroke:none}
+.cent{position:absolute;display:flex;align-items:center;gap:22px;font:800 56px/.95 var(--display);text-transform:uppercase}
+.cent i{flex:none;width:50px;height:50px;border-radius:50%;border:8px solid var(--khaki)}
+
+/* ===== OBRIGADO ===== */
+.s17-tit{top:280px;font-size:236px;line-height:.82;font-weight:900}
+.s17-sub{top:536px;font-size:150px;line-height:.9}
+.pistas{position:absolute;left:124px;top:808px;width:1680px;display:grid;grid-template-columns:1fr 1fr;gap:26px 56px}
+.pistas div{display:grid;grid-template-columns:300px 1fr;align-items:baseline;padding-top:16px;border-top:2px solid var(--fio)}
+.pistas span:first-child{font:600 26px/1.2 var(--texto);letter-spacing:.06em;text-transform:uppercase;color:var(--khaki-2)}
+.pistas .d{font-size:30px}
+
+/* ===== NOTAS (tecla N), EDIÇÃO (tecla E) ===== */
+#painel{display:none;position:fixed;left:0;right:0;bottom:0;height:30vh;min-height:170px;z-index:1000;overflow:auto;padding:14px 32px 18px;background:#0c0e09;border-top:1px solid var(--khaki-2);color:var(--khaki);font:400 19px/1.5 var(--texto)}
 html.com-notas #painel{display:block}
-#painel h4{font:600 14px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--khaki-2);margin-bottom:8px}
-#painel p+p{margin-top:8px}
+#painel .cab-notas{font:600 14px/1 var(--texto);letter-spacing:.14em;text-transform:uppercase;color:var(--khaki-2);margin-bottom:8px}
+#painel p{max-width:130ch}#painel p+p{margin-top:8px}
+#painel .cuid{padding-left:12px;border-left:2px solid var(--atrasado);color:#cfc8ab}
+#painel .d{font-size:.95em}
 html.editando .slide [contenteditable]{outline:2px dashed var(--atrasado);outline-offset:4px}
 .notas{display:none}
 
 /* ===== MOVIMENTO ===== */
 @keyframes pulso{from{transform:scale(1);opacity:.9}to{transform:scale(1.6);opacity:0}}
-@keyframes pulsoae{from{transform:scale(1);opacity:.7}to{transform:scale(1.9);opacity:0}}
 @keyframes piscar{50%{opacity:.35}}
 html.estatico .emb .pulso{animation:none;opacity:.35;transform:scale(1.28)}
-html.estatico .ae::after,html.estatico .selo i{animation:none}
-html.estatico .ae::after{opacity:.35;transform:scale(1.4)}
-@media (prefers-reduced-motion:reduce){.emb .pulso,.ae::after,.selo i{animation:none}.emb .pulso{opacity:.35;transform:scale(1.28)}.ae::after{opacity:.35;transform:scale(1.4)}}
+html.estatico .selo i{animation:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}.emb .pulso{animation:none;opacity:.35;transform:scale(1.28)}.selo i{animation:none}}
 @media print{
   #fundo,#varre,#escala,#painel{display:none!important}
   .fundo-imp{display:block!important;position:absolute;inset:0;overflow:hidden}
   .slide{background:radial-gradient(1200px 800px at 78% 40%,#20271a 0%,#161a11 60%,#10130c 100%)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .slide [data-s="1"]{display:none!important}.slide [data-s="2"]{display:block!important}
 }
 </style>
 </head>
@@ -199,8 +313,8 @@ html.estatico .ae::after{opacity:.35;transform:scale(1.4)}
 <div class="deck-viewport">
 <main class="deck-stage" id="palco">
 
-  <!-- ===== CARTA (camada fixa: grade, curvas de nivel, leitura, emblema) ===== -->
-  <div id="fundo" aria-hidden="true">
+  <!-- ===== CARTA (camada fixa: grade, curvas de nível, leitura, emblema) ===== -->
+  <div id="fundo" class="carta" aria-hidden="true">
     <div class="grade"></div>
     <div class="cv"><svg viewBox="0 0 1300 1200">
       <path pathLength="1" d="M140 620 C 220 380, 520 260, 760 330 S 1160 560, 1120 800 S 760 1080, 500 1000 S 90 860, 140 620 Z"/>
@@ -210,8 +324,9 @@ html.estatico .ae::after{opacity:.35;transform:scale(1.4)}
       <path pathLength="1" d="M20 300 C 260 120, 640 60, 980 140 S 1300 380, 1290 520"/>
       <path pathLength="1" d="M0 1000 C 200 1140, 600 1180, 900 1110 S 1250 960, 1300 1040"/>
     </svg></div>
-    <div class="coord crd">15°47′56″S · 47°54′25″W — PARQUE DA CIDADE</div>
-    <div class="coord leitura">SETOR 01/07 · RUMO 038°</div>
+    <!-- centro da operação no seed (src/demo_seed.py): -15,7990 -47,9070 -->
+    <div class="coord crd">15°47′56″S · 47°54′25″W · PARQUE DA CIDADE</div>
+    <div class="coord leitura">01/17 · MOTIVO · 0:00–1:00</div>
     <svg class="emb" viewBox="0 0 300 300" data-tom="1">
       <circle class="pulso" cx="150" cy="150" r="96"/>
       <circle class="anel" cx="150" cy="150" r="96"/>
@@ -219,147 +334,335 @@ html.estatico .ae::after{opacity:.35;transform:scale(1.4)}
     </svg>
   </div>
 
-  <!-- ===== SLIDE 1: ABERTURA ===== -->
-  <section class="slide active" id="s1" aria-label="Abertura">
+  <!-- ===== SLIDE 1: MESHTRACKER CENTRAL (bloco 1) ===== -->
+  <section class="slide active" id="s1" aria-label="MeshTracker Central">
     <h1 class="t s1-tit a">MeshTracker<br><em>Central</em></h1>
     <p class="p s1-sub a">Quem está em campo, onde e há quanto tempo sem sinal: o painel do organizador de operações de airsoft do DF.</p>
-    <ul class="dois a">
-      <li>O operador teria de se cadastrar de novo a cada operação.</li>
-      <li>Cada dispositivo esquece quem some por 2 minutos, e ninguém vê o conjunto.</li>
+    <p class="p s1-aviso a">Sinais simulados. Problema ainda não confirmado com a federação.</p>
+    <ul class="marcos s1-prob a">
+      <li class="ed">O operador teria de se cadastrar de novo a cada operação.</li>
+      <li class="ed">Cada dispositivo esquece quem some por 2 minutos, e ninguém vê o conjunto.</li>
     </ul>
-    <div class="legenda a">
-      <span class="ativo"><i class="ae"></i>ativo</span>
-      <span class="atrasado"><i class="ae"></i>atrasado</span>
-      <span class="perdido"><i class="ae"></i>perdido</span>
+    <p class="autor a"><b>Rafael Alves de Sousa Costa</b> · Desenvolvimento de Sistemas · CEUB · Demo Day, 17/12/2026</p>
+    <aside class="notas"><p>Este é o MeshTracker Central, um painel web para o organizador de operações de airsoft do Distrito Federal.</p><p>Vi dois problemas nos meus próprios projetos. O operador teria de se cadastrar de novo a cada operação. E cada dispositivo só enxerga os vizinhos e esquece quem some por 2 minutos, então ninguém vê o conjunto.</p><p>Não confirmei isso com a federação.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 2: A CENTRAL QUE FALTAVA (bloco 1) ===== -->
+  <section class="slide" id="s2" aria-label="A central que faltava">
+    <h2 class="t a">A central <em>que faltava</em></h2>
+    <div class="elo a" style="top:410px">
+      <div class="no"><h3>operational-command</h3><p class="ed">Gere as operações.</p></div>
+      <div class="no eu"><h3>MeshTracker Central</h3><p class="ed">Inscreve e mostra no mapa.</p></div>
+      <div class="no"><h3>Dispositivo MeshTracker</h3><p class="ed">GPS e rádio LoRa de 433 MHz.</p></div>
     </div>
-    <div class="autor a"><b>RAFAEL ALVES DE SOUSA COSTA</b><br>DESENVOLVIMENTO DE SISTEMAS · CEUB<br>AULA 14 · 10/11/2026</div>
-    <div class="marca a">Sinais simulados · problema ainda não confirmado com a federação</div>
-    <aside class="notas"><p>Este é o MeshTracker Central, um painel web para o organizador de operações de airsoft do Distrito Federal.</p><p>Percebi dois problemas olhando para o meu projeto. O operador teria de se cadastrar de novo a cada operação. E cada dispositivo esquece quem some por 2 minutos, então ninguém vê o conjunto.</p><p>Não confirmei isso com a federação. Mostro o que está pronto, com sinais simulados.</p></aside>
-  </section>
-
-  <!-- ===== SLIDE 2: DEMO AO VIVO, H1 ===== -->
-  <section class="slide" id="s2" aria-label="Demo ao vivo: inscrever sem recadastrar">
-    <h2 class="t a" style="top:214px;font-size:108px">Inscrever<br><em>sem recadastrar</em></h2>
-    <p class="p a" style="left:124px;top:452px;width:840px;font-size:29px">Falcão, Lobo, Coruja, Raposa e Pantera, já cadastrados, entram na Operação Charlie só com time, classe, dispositivo e consentimento.</p>
-    <ul class="lista a" style="left:124px;top:626px;width:840px">
-      <li><span class="r">R2</span>operador repetido<span class="un">UNIQUE no banco</span></li>
-      <li><span class="r">R3</span>dispositivo repetido<span class="un">UNIQUE no banco</span></li>
-      <li><span class="r">R5</span>sem consentimento</li>
-    </ul>
-    <p class="p a" style="left:124px;top:850px;width:860px;font-size:27px;line-height:1.4">Meta da H1: até 3 min. Por script: <span class="num"><span data-conta="554">554</span> ms</span>. Mede o fluxo, não uma pessoa.</p>
-    <figure class="quadro a" style="left:1090px;top:214px;width:710px">
-      <b class="rv"></b><span class="cl h">47°54′25″W</span><span class="cl v">15°47′56″S</span>
-      <div class="janela q" style="height:588px"><img src="../evidencias/02-inscricao-charlie.png" style="width:710px" alt="Tela do organizador com a Operação Charlie e os cinco inscritos"></div>
-      <figcaption>Tela do organizador · Operação Charlie, 5 inscritos</figcaption>
-    </figure>
-    <figure class="quadro a" style="left:1090px;top:894px;width:640px">
-      <b class="rv"></b>
-      <div class="janela q" style="height:70px"><img src="../evidencias/03-recusa-duplicada.png" style="width:1265px;margin:-172px 0 0 -30px" alt="Mensagem de recusa: este operador já está inscrito nesta operação"></div>
-      <figcaption>Recusa R2 · a mensagem do sistema</figcaption>
-    </figure>
-    <div class="selo a"><i></i>Demo ao vivo · no navegador</div>
-    <aside class="notas"><p>Esta é a Operação Charlie, vazia. Os cinco operadores já estão cadastrados. Inscrever pede só time, classe, dispositivo e consentimento: nenhum dado pessoal de novo. É a hipótese 1.</p><p>Primeira recusa: o mesmo operador de novo. Regra R2. Segunda: o Lobo com o dispositivo do Falcão. Regra R3. As duas são restrições UNIQUE no banco, não só no código. Terceira: o Lobo sem consentimento. Regra R5. Sem consentimento, não há inscrição.</p><p>Cinco inscritos, nenhum cadastro refeito. Rodei esse fluxo por script: 554 milissegundos, para uma meta de 3 minutos. Isso mede o sistema, não um organizador real.</p><p>Cuidado: depois de uma recusa, não dê F5 (reenvia o formulário). Não clique em "Iniciar operação" na Charlie.</p></aside>
-  </section>
-
-  <!-- ===== SLIDE 3: DEMO AO VIVO, H2 (MAPA) ===== -->
-  <section class="slide" id="s3" aria-label="Demo ao vivo: o mapa e o perdido">
-    <h2 class="t a" style="top:214px;font-size:100px">Quem está perdido,<br><em>e há quanto tempo</em></h2>
-    <div class="tempo">
-      <div class="tk a" style="left:226.7px">59 · 60 · 61 s</div>
-      <div class="tk a" style="left:453.3px">119 · 120 · 121 s</div>
-      <div class="tr"><i class="seg ativo b"></i><i class="seg atrasado b"></i><i class="seg perdido b"></i></div>
-      <div class="rot a">
-        <div class="ativo"><i class="ae"></i>ativo<small>até 60 s</small></div>
-        <div class="atrasado"><i class="ae"></i>atrasado<small>até 120 s</small></div>
-        <div class="perdido"><i class="ae"></i>perdido<small>acima de 120 s</small></div>
-        <div class="ult"><i class="ae sem"></i>sem sinal</div>
-      </div>
+    <div class="linhas a" style="left:120px;top:700px;width:1680px">
+      <div class="ln"><h3>Nesta demo</h3><p class="ed">Sem integração com o operational-command e sem dispositivo: os sinais são <b>simulados</b>.</p></div>
+      <div class="ln"><h3>Por que agora</h3><p class="ed">Os dois projetos já existem, e o MVP cabe em <b>três incrementos</b>, até 08/12.</p></div>
     </div>
-    <p class="p mudo a" style="left:124px;top:728px;width:860px;font-size:22px;line-height:1.4">Estado pelo tempo desde o último sinal (R9). As marcas são os instantes testados com o relógio injetado.</p>
-    <p class="p a" style="left:124px;top:806px;width:860px;font-size:28px;line-height:1.4">Meta da H2: apontar o perdido em até 10 s. Por script: mediana de <span class="num"><span data-conta="94">94</span> ms</span>.</p>
-    <figure class="quadro a" style="left:1040px;top:228px;width:760px">
-      <b class="rv"></b><span class="cl h">47°54′25″W</span><span class="cl v">15°47′56″S</span>
-      <div class="janela q" style="height:475px"><img src="../evidencias/07-mapa-perdido.png" style="width:760px" alt="Mapa da Operação Bravo com a Coruja perdida no topo da lista">
-        <i class="anot" style="left:56.1%;top:49.4%;width:40.2%;height:5.3%"><span class="perdido"><b>perdido</b> no topo da lista</span></i></div>
-      <figcaption>Mapa da Operação Bravo · atualiza a cada 3 s</figcaption>
-    </figure>
-    <div class="resp a" style="left:1040px;top:790px;width:760px"><span class="cod">202</span><span>MT-99, não inscrito: só conta como descartado (R7).</span></div>
-    <div class="resp a" style="left:1040px;top:896px;width:760px"><span class="cod">200</span><span>Pacote repetido: duplicado, não grava de novo (R8).</span></div>
-    <div class="selo a"><i></i>Demo ao vivo · no navegador</div>
-    <aside class="notas"><p>Esta é a Operação Bravo, em curso. O simulador envia a posição de cinco dispositivos por HTTP, no contrato do ADR-003. As setas se movem sem recarregar a página. Ela consulta a API a cada 3 segundos, porque não usei WebSocket. A cor é o time.</p><p>Aponte a primeira linha da lista: a Coruja, perdida há mais de 2 minutos. O simulador parou o dispositivo dela, o MT-03, de propósito. Perdido é mais de 120 segundos sem sinal. Atrasado, de 60 a 120. A lista põe os perdidos primeiro.</p><p>Hipótese 2: apontar o perdido em até 10 segundos. Por script, a mediana foi 94 milissegundos. De novo, isso mede o fluxo, não uma pessoa.</p><p>Esperar dois minutos a cada teste seria inviável. Por isso o relógio é injetado nos testes: 59, 60, 61, 119, 120 e 121 segundos.</p><p>Contador de descartados: o MT-99 não está inscrito. O sistema responde 202, descarta e só conta. A posição dele nunca vira dado gravado. Regra R7. Pacote reenviado: 200, duplicado, não grava de novo. Regra R8.</p></aside>
+    <aside class="notas"><p>Eu desenvolvo o operational-command, que gere as operações, e o MeshTracker, um dispositivo com GPS e rádio LoRa. Faltava ligar os dois. Por que agora: os dois já existem, e o MVP do Ciclo 2 cabe em três incrementos.</p><p>Nesta demo, a ligação é só o desenho: não integro o operational-command, não uso o dispositivo, e os sinais são simulados.</p></aside>
   </section>
 
-  <!-- ===== SLIDE 4: DEMO AO VIVO, H3 E H4 ===== -->
-  <section class="slide" id="s4" aria-label="Demo ao vivo: acesso e API">
-    <h2 class="t a" style="top:214px;font-size:104px">Observador só lê;<br><em>a API pede token</em></h2>
-    <div class="resp a" style="left:120px;top:468px;width:900px;grid-template-columns:200px 1fr;font-size:28px"><span class="cod" style="font-size:132px">403</span><span>Observador: vê lista e mapa, sem formulários. Toda escrita dele recebe 403 (R10).</span></div>
-    <div class="codes" style="top:668px">
-      <div class="a"><span class="cod">401</span>sem token (R11)</div>
-      <div class="a"><span class="cod">201</span>com token: gravado</div>
-      <div class="a"><span class="cod">200</span>o mesmo pacote de novo: duplicado (R8)</div>
+  <!-- ===== SLIDE 3: QUATRO HIPÓTESES (bloco 2) ===== -->
+  <section class="slide" id="s3" aria-label="Quatro hipóteses">
+    <h2 class="t a">Quatro hipóteses</h2>
+    <div class="hips">
+      <div class="hp a"><span class="n">H1</span><p class="ed">Inscrever 5 operadores já cadastrados numa 2ª operação, sem redigitar dados.</p><p class="meta"><small>até</small>3<span class="u">min</span></p></div>
+      <div class="hp a"><span class="n">H2</span><p class="ed">Apontar quem está perdido, e há quanto tempo, depois de abrir o mapa.</p><p class="meta"><small>até</small>10<span class="u">s</span></p></div>
+      <div class="hp a"><span class="n">H3</span><p class="ed">Nenhum sinal de não inscrito vira posição, e nenhuma escrita do observador passa.</p><p class="meta teste">medido por teste</p></div>
+      <div class="hp a"><span class="n">H4</span><p class="ed">O simulador e o curl usam só a API, sem tocar no banco.</p><p class="meta teste">medido por teste</p></div>
     </div>
-    <figure class="quadro a" style="left:1110px;top:228px;width:690px">
-      <b class="rv"></b><span class="cl h">47°54′25″W</span><span class="cl v">15°47′56″S</span>
-      <div class="janela q" style="height:551px"><img src="../evidencias/08-observador.png" style="width:690px" alt="Tela do observador, só com a lista de inscritos e o botão de abrir o mapa"></div>
-      <figcaption>Tela do observador · só leitura</figcaption>
-    </figure>
-    <p class="p a" style="left:1110px;top:866px;width:690px;font-size:26px;line-height:1.42">É o mesmo contrato HTTP que o simulador usa e que um gateway real usaria (<span class="nb">ADR-003</span>).</p>
-    <div class="selo a"><i></i>Demo ao vivo · no navegador</div>
-    <aside class="notas"><p>Agora o acesso. Esta aba é o observador. Ele vê a lista e o mapa. Não tem botão de iniciar, alterar ou inscrever. É a hipótese 3: o observador só lê.</p><p>No terminal da demo: <b>python -m pytest tests/test_funcional.py -q -k observador_recebe_403</b>. Como a tela não tem formulário, o 403 aparece no teste: toda escrita do observador é recusada. Passou.</p><p>Hipótese 4: a API. Rode o curl 1 (sem token): 401. O curl 2 (com token): 201. Repita o curl 2: 200, duplicado. É o contrato que o simulador usa e que um gateway real usaria.</p><p>Cuidado: não use o MT-03 no curl; só o MT-01.</p></aside>
+    <aside class="notas"><p>São quatro hipóteses, cada uma com um sinal que dá para medir: duas são tempos e duas são testes. H1: inscrever cinco operadores já cadastrados numa segunda operação, sem redigitar dados, em até 3 minutos. H2: apontar quem está perdido, e há quanto tempo, em até 10 segundos depois de abrir o mapa.</p><p>H3: nenhum sinal de quem não está inscrito vira posição, e nenhuma escrita do observador passa. H4: o simulador e o curl usam só a API, sem tocar no banco.</p></aside>
   </section>
 
-  <!-- ===== SLIDE 5: DECISOES ===== -->
-  <section class="slide" id="s5" aria-label="Decisões">
-    <h2 class="t a" style="top:196px;font-size:116px">Decisões</h2>
-    <div class="dec a" style="top:346px"><span class="n">1</span><div><h3>O recorte</h3><p>Fica fora o que exige hardware ou outro sistema: MQTT, gateway real e integração com o operational-command.</p></div></div>
-    <div class="dec a" style="top:578px"><span class="n">2</span><div><h3>Flask e SQLite</h3><p>No lugar de Vue, Express e MongoDB: eram quatro serviços e um build de front-end para nove dias, trabalhando sozinho (<span class="nb">ADR-002</span>).</p></div></div>
-    <div class="dec a" style="top:810px"><span class="n">3</span><div><h3>HTTP, não MQTT</h3><p>O menor contrato que leva o sinal à regra e ao mapa. O MQTT volta com o gateway real (<span class="nb">ADR-003</span>).</p></div></div>
-    <div class="dec a" style="left:1020px;top:196px;width:780px"><span class="n">4</span><div><h3>Testes por regra</h3><p class="mudo" style="font-size:21px;margin-top:-2px">contagem pelo nome do teste; é o piso</p></div></div>
-    <div class="perfil">
-      <div class="lin"><span class="lb">R1</span><span class="tr"><i class="b" style="--v:16"></i><span class="ct" data-conta="16">16</span></span></div>
-      <div class="lin"><span class="lb">R2</span><span class="tr"><i class="b" style="--v:5"></i><span class="ct" data-conta="5">5</span></span></div>
-      <div class="lin"><span class="lb">R3</span><span class="tr"><i class="b" style="--v:6"></i><span class="ct" data-conta="6">6</span></span></div>
-      <div class="lin"><span class="lb">R4</span><span class="tr"><i class="b" style="--v:7"></i><span class="ct" data-conta="7">7</span></span></div>
-      <div class="lin"><span class="lb">R5</span><span class="tr"><i class="b" style="--v:4"></i><span class="ct" data-conta="4">4</span></span></div>
-      <div class="lin"><span class="lb">R6</span><span class="tr"><i class="b" style="--v:17"></i><span class="ct" data-conta="17">17</span></span></div>
-      <div class="lin"><span class="lb">R7</span><span class="tr"><i class="b" style="--v:13"></i><span class="ct" data-conta="13">13</span></span></div>
-      <div class="lin"><span class="lb">R8</span><span class="tr"><i class="b" style="--v:11"></i><span class="ct" data-conta="11">11</span></span></div>
-      <div class="lin hl"><span class="lb">R9</span><span class="tr"><i class="b" style="--v:39"></i><span class="ct" data-conta="39">39</span><span class="nt">o tempo</span></span></div>
-      <div class="lin"><span class="lb">R10</span><span class="tr"><i class="b" style="--v:16"></i><span class="ct" data-conta="16">16</span></span></div>
-      <div class="lin"><span class="lb">R11</span><span class="tr"><i class="b" style="--v:14"></i><span class="ct" data-conta="14">14</span></span></div>
-    </div>
-    <p class="total a"><span class="cod" data-conta="474">474</span> testes verdes, <b><span data-conta="66">66</span></b> deles de segurança.</p>
-    <aside class="notas"><p>Quatro decisões. Primeira, o recorte. Ficou fora o que exige hardware ou outro sistema: MQTT, gateway real e integração com o operational-command.</p><p>Segunda, Flask e SQLite no lugar de Vue, Express e MongoDB. Eram quatro serviços e um build de front-end para nove dias, e eu trabalho sozinho.</p><p>Terceira, HTTP no lugar de MQTT: o menor contrato que leva o sinal até a regra e ao mapa. O MQTT volta com o gateway real.</p><p>Quarta, os testes. Cada regra tem de 4 a 39 testes com o nome dela: a R5 tem 4, a R9, a do tempo, tem 39. A suíte tem 474 testes verdes.</p></aside>
-  </section>
-
-  <!-- ===== SLIDE 6: LIMITES E PROXIMOS PASSOS ===== -->
-  <section class="slide" id="s6" aria-label="Limites e próximos passos">
-    <h2 class="t a" style="left:120px;top:200px;font-size:116px">Limites</h2>
-    <h2 class="t a" style="left:1040px;top:200px;font-size:106px"><em>Próximos passos</em></h2>
-    <i class="hr a" style="left:120px;top:336px;width:790px"></i><i class="hr a" style="left:1040px;top:336px;width:760px"></i>
-    <ul class="itens a" style="left:124px;top:392px;width:780px">
-      <li>Quem executou os roteiros foi o autor, no papel de organizador.</li>
-      <li>Os sinais são simulados, e os tempos vieram de script.</li>
-      <li>O fundo do mapa precisa de internet.</li>
-      <li>Falta definir por quanto tempo guardar as posições (LGPD).</li>
-    </ul>
-    <div class="rota" style="left:1040px;top:392px;width:760px"><i class="fio"></i>
+  <!-- ===== SLIDE 4: O RECORTE (bloco 2) ===== -->
+  <section class="slide" id="s4" aria-label="O recorte">
+    <h2 class="t a">O recorte</h2>
+    <h3 class="col a" style="left:120px;top:356px">Dentro</h3>
+    <div class="rota" style="left:124px;top:452px;width:860px"><i class="fio"></i>
       <ul class="a">
-        <li>Um app de celular ou um gateway MeshTracker por MQTT, enviando ao mesmo contrato HTTP.</li>
-        <li>Conversar com a federação.</li>
-        <li><span class="data">08/12</span>Incremento 3 e tag v1.0.</li>
-        <li><span class="data">15/12</span>Demo Day.</li>
+        <li class="ed"><span class="inc">Incremento 1<span class="d">10/11</span></span>Cadastro do operador, operação e inscrição.</li>
+        <li class="ed"><span class="inc">Incremento 2<span class="d">24/11</span></span>Simulador, sinais filtrados, estado do operador, mapa e observador.</li>
+        <li class="ed"><span class="inc">Incremento 3<span class="d">08/12</span></span>API com token, Guia de reprodução e v1.0.</li>
       </ul>
     </div>
-    <aside class="notas"><p>Limites. Quem executou os roteiros fui eu, no papel de organizador. Os sinais são simulados, e os tempos vieram de script. O fundo do mapa precisa de internet. Falta definir por quanto tempo guardar as posições.</p><p>Próximos passos. Um app de celular ou um gateway MeshTracker, por MQTT, enviando ao mesmo contrato HTTP. E conversar com a federação, que ainda não aconteceu. Obrigado.</p></aside>
+    <p class="p a" style="left:124px;top:912px;width:860px;font-size:28px;line-height:1.4"><span class="chip trac">Desejável</span>&nbsp; só se sobrar tempo: trilha dos últimos 10 pontos e exportação CSV.</p>
+    <h3 class="col a" style="left:1100px;top:356px">Fora</h3>
+    <div class="caixa a" style="left:1100px;top:452px;width:700px">
+      <ul><li>MQTT</li><li>Gateway real</li><li>Ordens</li><li>Objetivos</li><li>Topologia da malha</li><li>Integração com o operational-command</li></ul>
+      <p class="ed"><b>Motivo:</b> exigem hardware, infraestrutura ou outro sistema.</p>
+    </div>
+    <aside class="notas"><p>O recorte: ficou dentro o que cabe em três incrementos. Ficou fora o que exige hardware, infraestrutura ou outro sistema: MQTT, gateway real, ordens, objetivos, topologia da malha e integração com o operational-command.</p><p class="cuid"><b>Conferir no ensaio:</b> a trilha dos últimos 10 pontos e o CSV ficaram de fora ou entraram (<span class="d">docs/backlog.md</span>, linha D)? Troque a linha "Desejável" do slide.</p></aside>
   </section>
 
-  <!-- ===== SLIDE 7: OBRIGADO ===== -->
-  <section class="slide" id="s7" aria-label="Obrigado">
-    <h2 class="t s7-tit a" style="left:120px">Obrigado.</h2>
-    <p class="t s7-sub a" style="left:124px"><em>Perguntas?</em></p>
-    <div class="pistas a"><span>código no branch demo/mvp-10-11</span><span>docs/api.md</span><span>docs/guia-de-reproducao.md</span><span>docs/evidencias/</span></div>
-    <aside class="notas"><p>Obrigado. Aceito perguntas.</p><p>Onde achar: o código está no branch demo/mvp-10-11; o contrato da API, em docs/api.md; o passo a passo para reproduzir, em docs/guia-de-reproducao.md; os prints e os números, em docs/evidencias/.</p><p>Perguntas prováveis, com resposta no roteiro: Flask e não MEVN; HTTP e não MQTT; consentimento e LGPD; como R2 e R3 são garantidas; como se testa o tempo; validação com a federação (não houve).</p></aside>
+  <!-- ===== SLIDE 5: ADR-001 (bloco 3) ===== -->
+  <section class="slide" id="s5" aria-label="ADR-001: perfil permanente, inscrição por operação">
+    <h2 class="t adr-t a"><em>ADR-001</em>Perfil permanente,<br>inscrição por<br>operação</h2>
+    <p class="p decidi a" style="top:690px"><span class="mudo">Decidi:</span> o perfil é permanente, e a inscrição guarda o que muda.</p>
+    <div class="linhas adr a">
+      <div class="ln"><h3>Contexto</h3><p class="ed">O operador joga várias operações, e time, classe e dispositivo mudam de uma para outra. A posição é dado pessoal, e o consentimento vale por operação.</p></div>
+      <div class="ln"><h3>Descartei</h3><p class="ed">Cadastrar o operador dentro de cada operação: obriga o recadastro.</p></div>
+      <div class="ln"><h3>Na demo e nos testes</h3><p class="ed">Os 5 entram na Charlie sem recadastro (H1). Regras R1 a R5; a <span class="d">R2</span> e a <span class="d">R3</span> são <span class="d">UNIQUE</span> no banco.</p></div>
+    </div>
+    <aside class="notas"><p>ADR-001, o modelo de dados. O mesmo operador joga várias operações, e time, classe e dispositivo mudam de uma para outra. A posição em campo é dado pessoal, e o consentimento vale por operação.</p><p>Decidi que o perfil do operador é permanente e a inscrição guarda o que muda. Descartei cadastrar o operador dentro de cada operação, porque obriga o recadastro.</p><p>Na demo, inscrevo os cinco sem recadastro. Nos testes, são as regras R1 a R5; a R2 e a R3 são UNIQUE no banco.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 6: ADR-002 (bloco 3) ===== -->
+  <section class="slide" id="s6" aria-label="ADR-002: Flask e SQLite">
+    <h2 class="t adr-t a"><em>ADR-002</em>Flask<br>e SQLite</h2>
+    <p class="p decidi a" style="top:560px"><span class="mudo">Decidi:</span> Flask e SQLite. Instalar, testar e rodar em três comandos.</p>
+    <p class="seq a" style="top:800px" aria-label="O código vai de rotas a serviços a repositório"><i>rotas</i><i>serviços</i><i>repositório</i></p>
+    <div class="linhas adr a">
+      <div class="ln"><h3>Contexto</h3><p class="ed">Vue, Express, MongoDB e Docker: quatro serviços e um build de front-end para 9 dias, trabalhando sozinho.</p></div>
+      <div class="ln"><h3>Descartei</h3><p class="ed">O MEVN, e o Flask com MongoDB.</p></div>
+      <div class="ln"><h3>Na demo e nos testes</h3><p class="ed">O banco recusa o duplicado (<span class="d">R2</span> e <span class="d">R3</span>). A regra fica em <span class="d">servicos.py</span>, testável sem servidor.</p></div>
+      <div class="ln"><h3>Preço</h3><p class="ed">Sem WebSocket, o mapa consulta a API a cada 3 s.</p></div>
+    </div>
+    <aside class="notas"><p>ADR-002, a stack. A proposta da Aula 7 tinha Vue, Express, MongoDB e Docker: quatro serviços e um build de front-end para nove dias, e eu trabalho sozinho.</p><p>Decidi por Flask e SQLite: instalar, testar e rodar em três comandos. O código vai de rotas a serviços a repositório, e a regra fica em servicos.py, testável sem servidor. Descartei o MEVN e o Flask com MongoDB.</p><p>O preço: sem WebSocket, o mapa consulta a cada 3 segundos. Na demo, o banco recusa o duplicado. Nos testes, as regras rodam direto nos serviços.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 7: ADR-003 (bloco 3) ===== -->
+  <section class="slide" id="s7" aria-label="ADR-003: HTTP no lugar de MQTT">
+    <h2 class="t adr-t a"><em>ADR-003</em>HTTP no lugar<br>de MQTT</h2>
+    <p class="p decidi a" style="top:560px"><span class="mudo">Decidi:</span> <span class="d">POST /api/v1/sinais</span>, com JSON.</p>
+    <div class="codes" style="left:120px;top:740px;width:700px;grid-template-columns:repeat(4,1fr);column-gap:24px">
+      <div class="a"><span class="cod rec" style="font-size:84px">401</span>sem token</div>
+      <div class="a"><span class="cod" style="font-size:84px">202</span>descartado</div>
+      <div class="a"><span class="cod" style="font-size:84px">200</span>duplicado</div>
+      <div class="a"><span class="cod" style="font-size:84px">201</span>gravado</div>
+    </div>
+    <div class="linhas adr a">
+      <div class="ln"><h3>Contexto</h3><p class="ed">Sem hardware nem gateway real no MVP, mas o simulador, o descarte e o mapa precisam de um contrato.</p></div>
+      <div class="ln"><h3>Descartei</h3><p class="ed">MQTT com Mosquitto: broker, TLS e permissões por tópico. Ele volta com o gateway real.</p></div>
+      <div class="ln"><h3>Na demo e nos testes</h3><p class="ed">Os códigos aparecem no terminal da demo (H4). Regras R7, R8 e R11.</p></div>
+    </div>
+    <aside class="notas"><p>ADR-003, o contrato do sinal. Sem hardware nem gateway no MVP, o simulador, o descarte e o mapa ainda dependem de um contrato. Qual é o menor que leva o sinal até a regra e ao mapa?</p><p>Decidi por HTTP com JSON. O simulador e o curl falam o mesmo contrato: 401 sem token, 202 descartado, 200 duplicado, 201 gravado. Descartei o MQTT, que traria broker, TLS e permissões por tópico, e volta com o gateway real.</p><p>Na demo, vocês veem esses códigos no terminal. Nos testes, são as regras R7, R8 e R11.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 8: DEMO H1, DOIS PASSOS (bloco 4a) ===== -->
+  <section class="slide" id="s8" data-passos="2" data-passo="1" aria-label="Demonstração ao vivo: inscrever sem recadastrar">
+    <h2 class="t a" style="font-size:108px">Inscrever<br><em>sem recadastrar</em></h2>
+    <div data-s="1">
+      <p class="meta-g a" aria-label="Meta: 3 minutos">3<span class="u">min</span></p>
+      <p class="p a" style="left:124px;top:770px;width:820px;font-size:34px">Meta da H1: os 5 já cadastrados entram na Operação Charlie em até 3 min.</p>
+      <p class="p olhe a">Olhem o formulário, que <b>não pede nome</b>, e as <b>três recusas</b>.</p>
+      <div class="selo a"><i></i>Demo ao vivo · no navegador</div>
+    </div>
+    <div data-s="2">
+      <p class="p res a">5 inscritos, nenhum cadastro refeito.</p>
+      <ul class="lista a" style="left:120px;top:628px;width:880px">
+        <li><span class="r rec">R2</span>operador repetido<span class="un"><span class="d">UNIQUE</span> no banco</span></li>
+        <li><span class="r rec">R3</span>dispositivo repetido<span class="un"><span class="d">UNIQUE</span> no banco</span></li>
+        <li><span class="r rec">R5</span>sem consentimento</li>
+      </ul>
+      <p class="p a" style="left:120px;top:872px;width:880px;font-size:32px"><b>ADR-001:</b> o perfil é permanente.</p>
+      <p class="p apoio a" style="left:120px;top:936px;width:880px">Por script, nas telas da Aula 14: <span class="d">554 ms</span>. Mede o fluxo, não uma pessoa.</p>
+      <figure class="quadro a" style="left:1060px;top:440px;width:740px">
+        <b class="rv"></b>
+        <div class="janela q" style="width:740px;height:310px"><img src="../evidencias/v1/02-inscricao-charlie.png" style="width:1222px;margin:-329px 0 0 -58px" alt="Tabela de inscritos da Operação Charlie com os 5 operadores: Coruja, Falcão, Lobo, Pantera e Raposa"></div>
+        <figcaption>Operação Charlie: 5 inscritos.</figcaption>
+      </figure>
+      <figure class="quadro a" style="left:1060px;top:860px;width:463px">
+        <b class="rv"></b>
+        <div class="janela q" style="width:463px;height:118px"><img src="../evidencias/v1/03-recusa-duplicada.png" style="width:1800px;margin:-591px 0 0 -1219px" alt="Etiqueta Recusa: Este operador já está inscrito nesta operação."></div>
+        <figcaption>A recusa da R2, na própria página.</figcaption>
+      </figure>
+    </div>
+    <aside class="notas" data-p="1"><p>Hipótese 1: inscrever sem recadastrar. A meta é cinco operadores já cadastrados na Operação Charlie em até 3 minutos. Olhem o formulário, que não pede nome, e as três recusas.</p><p class="cuid"><b>Troque para a aba da Operação Charlie</b> (organizador, Planejada, sem inscritos). Não clique em "Iniciar operação".</p><p>Esta é a Charlie, vazia. Os cinco operadores já estão cadastrados. Inscrever pede só time, classe, dispositivo e consentimento.</p><p class="cuid"><b>Inscreva o Falcão</b> (Azul, Fuzileiro, MT-01, consentimento marcado, "Inscrever"). Depois, as três recusas, uma a uma. <b>Recusa 1:</b> Falcão de novo.</p><p>Primeira recusa: o Falcão de novo. Regra R2.</p><p class="cuid"><b>Recusa 2:</b> Lobo com o MT-01, consentimento marcado.</p><p>Segunda: o Lobo com o dispositivo do Falcão. Regra R3.</p><p class="cuid"><b>Recusa 3:</b> Lobo com o MT-02, consentimento desmarcado.</p><p>Terceira: o Lobo sem consentimento. Regra R5.</p><p class="cuid"><b>Inscreva o Lobo (MT-02), a Coruja, a Raposa e a Pantera</b>, pelo teclado, em silêncio. Mostre a lista com 5 inscritos. Sem F5 depois de uma recusa. <b>Volte aos slides e avance para o passo 2.</b></p></aside>
+    <aside class="notas" data-p="2"><p>Cinco inscritos, nenhum cadastro refeito. Por script, o fluxo levou 554 milissegundos. Isso mede o sistema, não uma pessoa.</p><p class="cuid"><b>Conferir no ensaio:</b> o tempo cronometrado de H1 (31 ações e 3 recusas, meta 3 min). Se ele existir, troque a linha de apoio do slide e esta fala pelo tempo medido.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 9: DEMO H2, DOIS PASSOS (bloco 4b) ===== -->
+  <section class="slide" id="s9" data-passos="2" data-passo="1" aria-label="Demonstração ao vivo: quem está perdido">
+    <h2 class="t a" style="font-size:100px">Quem está perdido,<br><em>e há quanto tempo</em></h2>
+    <div data-s="1">
+      <p class="meta-g a" aria-label="Meta: 10 segundos">10<span class="u">s</span></p>
+      <p class="p a" style="left:124px;top:770px;width:820px;font-size:34px">Meta da H2: apontar quem está perdido, e há quanto tempo, em até 10 s depois de abrir o mapa.</p>
+      <ul class="olhar a">
+        <li><span class="fxm" aria-hidden="true"><i class="fp"></i><i class="fa"></i><i class="fv"></i><i class="fs"></i><i class="fx"></i></span><span class="ed">Olhem a <b>faixa de contagem</b>, acima do mapa.</span></li>
+        <li><span class="mk" aria-hidden="true"></span><span class="ed">A <b>Coruja</b> (<span class="d">MT-03</span>), com colchetes.</span></li>
+        <li><span><span class="r">MT-99</span></span><span class="ed">Ele aparece só no <b>contador de descartados</b>.</span></li>
+      </ul>
+      <div class="selo a"><i></i>Demo ao vivo · no navegador</div>
+    </div>
+    <div data-s="2">
+      <div class="tempo">
+        <div class="tk a" style="left:220px">59·60·61 s</div>
+        <div class="tk a" style="left:440px">119·120·121 s</div>
+        <div class="tr"><i class="seg ativo b"></i><i class="seg atrasado b"></i><i class="seg perdido b"></i></div>
+        <div class="col a" style="left:0"><span class="est ativo">Ativo</span><small>até 60 s</small></div>
+        <div class="col a" style="left:220px"><span class="est atrasado">Atrasado</span><small>60 a 120 s</small></div>
+        <div class="col a" style="left:440px"><span class="est perdido">Perdido</span><small>acima de 120 s</small></div>
+        <div class="col fora-eixo a"><span class="est sem">Sem sinal</span><small>nunca recebeu</small></div>
+      </div>
+      <p class="r9 a"><span class="r">R9</span><span class="cod" data-conta="39">39</span><span>testes na regra do tempo, com o relógio injetado nos limites.</span></p>
+      <p class="resp a" style="top:792px"><span class="cod">202</span><span><b>R7:</b> o MT-99, não inscrito, só conta como descartado.</span></p>
+      <p class="resp a" style="top:868px"><span class="cod">200</span><span><b>R8:</b> pacote repetido não grava de novo.</span></p>
+      <p class="p apoio a" style="left:120px;top:952px;width:880px">Por script, nas telas da Aula 14: mediana de <span class="d">94 ms</span>. Mede o fluxo, não uma pessoa.</p>
+      <figure class="quadro a" style="left:1080px;top:440px;width:720px">
+        <b class="rv"></b>
+        <div class="janela q" style="width:720px;height:450px"><img src="../evidencias/v1/07-mapa-perdido.png" style="width:720px" alt="Mapa da Operação Bravo: a faixa conta 1 perdido e 4 ativos; a Coruja aparece com colchetes e o rótulo perdido, último sinal há 2 min 14 s, e está no topo da lista">
+          <i class="anot" style="left:57.2%;top:32.4%;width:40.8%;height:5.4%"></i></div>
+        <figcaption>Mapa da Bravo: o perdido vem primeiro na lista.</figcaption>
+      </figure>
+    </div>
+    <aside class="notas" data-p="1"><p>Hipótese 2: apontar quem está perdido, e há quanto tempo, em até 10 segundos depois de abrir o mapa. Olhem a faixa de contagem acima do mapa e o marcador com colchetes.</p><p class="cuid"><b>Troque para a aba do mapa da Bravo</b> (já aberta, setas em movimento).</p><p>Esta é a Operação Bravo, em curso. O simulador envia cinco dispositivos por HTTP, e o mapa consulta a API a cada 3 segundos.</p><p class="cuid"><b>Aponte a faixa e o marcador da Coruja</b> (perdido, com colchetes e "perdido · último sinal há ..."). Confira: 1 perdido e 4 ativos.</p><p>A faixa mostra um perdido: a Coruja, o MT-03, que o simulador parou de propósito. O rótulo diz há quanto tempo, e a lista põe os perdidos primeiro.</p><p class="cuid"><b>Aponte o contador "Descartados".</b></p><p>O contador de descartados vem do MT-99, que não está inscrito: o sistema responde 202, descarta e só conta. É a regra R7. Pacote repetido responde 200 e não grava de novo: regra R8.</p><p class="cuid"><b>Volte aos slides e avance para o passo 2.</b></p></aside>
+    <aside class="notas" data-p="2"><p>Perdido é mais de 120 segundos sem sinal; atrasado, de 60 a 120. A regra do tempo, a R9, tem 39 testes, e eles injetam o relógio: 59, 60, 61, 119, 120 e 121 segundos.</p><p>Por script, a mediana foi 94 milissegundos: mede o fluxo, não uma pessoa.</p><p class="cuid"><b>Conferir no ensaio:</b> o tempo humano de H2 com cronômetro (meta 10 s). Se ele existir, troque a linha de apoio do slide e esta fala pelo tempo medido.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 10: DEMO H3 E H4, DOIS PASSOS (bloco 4c) ===== -->
+  <section class="slide" id="s10" data-passos="2" data-passo="1" aria-label="Demonstração ao vivo: acesso e API">
+    <h2 class="t a" style="font-size:104px">Observador só lê;<br><em>a API pede token</em></h2>
+    <div data-s="1">
+      <div class="linhas a" style="left:120px;top:450px;width:780px">
+        <div class="ln" style="--c:1fr;grid-template-columns:1fr"><h3>H3 · No navegador</h3></div>
+      </div>
+      <p class="p a" style="left:120px;top:548px;width:780px">Nenhum sinal de não inscrito vira posição, e nenhuma escrita do observador passa.</p>
+      <p class="p a" style="left:120px;top:720px;width:780px;font-size:40px;line-height:1.3">Olhem o observador: só <b>lista e mapa</b>, sem formulários.</p>
+      <div class="linhas a" style="left:1020px;top:450px;width:780px">
+        <div class="ln" style="grid-template-columns:1fr"><h3>H4 · No terminal</h3></div>
+      </div>
+      <p class="p a" style="left:1020px;top:548px;width:780px">O simulador e o curl usam só a API, sem tocar no banco.</p>
+      <p class="p a" style="left:1020px;top:720px;width:780px;font-size:40px;line-height:1.3">Olhem os <b>códigos da API</b>, sem token e com token.</p>
+      <div class="selo a"><i></i>Demo ao vivo · navegador e terminal</div>
+    </div>
+    <div data-s="2">
+      <figure class="quadro a" style="left:120px;top:440px;width:980px">
+        <b class="rv"></b>
+        <div class="janela q" style="width:980px;height:204px"><img src="../evidencias/v1/08-observador.png" style="width:980px" alt="Operação Bravo vista pelo observador: etiqueta Somente leitura e só o botão Abrir mapa, sem Encerrar operação nem formulário"></div>
+        <figcaption>O observador: "Somente leitura" e só o botão Abrir mapa.</figcaption>
+      </figure>
+      <p class="p a" style="left:1180px;top:440px;width:620px;font-size:34px">O contrato que o simulador usa e que um gateway real usaria (<span class="d">ADR-003</span>).</p>
+      <div class="codes" style="left:120px;top:748px;width:1680px;grid-template-columns:repeat(4,1fr)">
+        <div class="a"><span class="cod rec">403</span><b>Observador (R10).</b> Toda escrita dele recebe 403.</div>
+        <div class="a"><span class="cod rec">401</span><b>Sem token (R11).</b> A API recusa.</div>
+        <div class="a"><span class="cod">201</span><b>Com token.</b> O sinal é gravado.</div>
+        <div class="a"><span class="cod">200</span><b>O mesmo pacote de novo.</b> Duplicado (R8).</div>
+      </div>
+    </div>
+    <aside class="notas" data-p="1"><p>Hipóteses 3 e 4. No navegador, o observador: só lista e mapa, sem formulários. No terminal, os códigos da API.</p><p class="cuid"><b>Troque para a aba anônima</b> (observador, na Operação Bravo). <b>No terminal da demo, rode:</b> <span class="d">python -m pytest tests/test_funcional.py -q -k observador_recebe_403</span> (menos de 1 s).</p><p>A tela não tem formulário, então o 403 aparece no teste: toda escrita do observador é recusada. Passou.</p><p class="cuid"><b>No mesmo terminal, rode o curl 1 (sem token) e o curl 2 (com token); depois repita o curl 2</b> (seta para cima e Enter). Não use o MT-03 no curl. <b>Volte aos slides e avance para o passo 2.</b></p></aside>
+    <aside class="notas" data-p="2"><p>Sem token, 401. Com token, 201. O mesmo sinal de novo, 200, duplicado. É o contrato que o simulador usa e que um gateway real usaria.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 11: TESTES POR REGRA (bloco 5) ===== -->
+  <section class="slide" id="s11" aria-label="Testes por regra">
+    <h2 class="t a">Testes <em>por regra</em></h2>
+    <div class="total a">
+      <span class="cod"><span data-conta="528">528</span> testes</span>
+      <p class="ed">na suíte, <b>66</b> deles de segurança. Contados pelo pytest em <span class="d">16/11/2026</span>.</p>
+      <p class="ed mudo" style="font-size:30px">As barras contam pelo nome do teste (<span class="d">test_r9_</span> e assim por diante): é o mínimo de cada regra.</p>
+    </div>
+    <div class="perfil">
+      <div class="lin"><span class="lb">R1</span><span class="nm">sem novo cadastro</span><span class="tr"><i class="b" style="--v:16"></i><span class="ct" data-conta="16">16</span></span></div>
+      <div class="lin"><span class="lb">R2</span><span class="nm">uma inscrição por operação</span><span class="tr"><i class="b" style="--v:5"></i><span class="ct" data-conta="5">5</span></span></div>
+      <div class="lin"><span class="lb">R3</span><span class="nm">dispositivo único</span><span class="tr"><i class="b" style="--v:6"></i><span class="ct" data-conta="6">6</span></span></div>
+      <div class="lin"><span class="lb">R4</span><span class="nm">muda só a inscrição</span><span class="tr"><i class="b" style="--v:7"></i><span class="ct" data-conta="7">7</span></span></div>
+      <div class="lin"><span class="lb">R5</span><span class="nm">exige consentimento</span><span class="tr"><i class="b" style="--v:4"></i><span class="ct" data-conta="4">4</span></span></div>
+      <div class="lin"><span class="lb">R6</span><span class="nm">operação só avança</span><span class="tr"><i class="b" style="--v:17"></i><span class="ct" data-conta="17">17</span></span></div>
+      <div class="lin"><span class="lb">R7</span><span class="nm">não inscrito é descartado</span><span class="tr"><i class="b" style="--v:13"></i><span class="ct" data-conta="13">13</span></span></div>
+      <div class="lin"><span class="lb">R8</span><span class="nm">pacote repetido vale uma vez</span><span class="tr"><i class="b" style="--v:11"></i><span class="ct" data-conta="11">11</span></span></div>
+      <div class="lin hl"><span class="lb">R9</span><span class="nm">estado por tempo</span><span class="tr"><i class="b" style="--v:39"></i><span class="ct" data-conta="39">39</span></span></div>
+      <div class="lin"><span class="lb">R10</span><span class="nm">observador só lê</span><span class="tr"><i class="b" style="--v:16"></i><span class="ct" data-conta="16">16</span></span></div>
+      <div class="lin"><span class="lb">R11</span><span class="nm">token da API</span><span class="tr"><i class="b" style="--v:14"></i><span class="ct" data-conta="14">14</span></span></div>
+    </div>
+    <aside class="notas"><p>Qualidade. Cada regra, de R1 a R11, tem testes com o nome dela: de 4 na R5 a 39 na R9, a do tempo. A suíte inteira tem 528 testes, 66 deles de segurança. O número vem do pytest.</p><p class="cuid"><b>Conferido em 16/11/2026:</b> 528 no total, 66 em <span class="d">tests/test_seguranca.py</span> e as barras de R1 a R11 como no slide. Conte de novo na véspera (comandos em "Preparação", no roteiro) e troque a data.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 12: REVISÃO DE SEGURANÇA (bloco 5) ===== -->
+  <section class="slide" id="s12" aria-label="Revisão de segurança, S-1 a S-5">
+    <h2 class="t a">Revisão <em>de segurança</em></h2>
+    <ul class="achados">
+      <li class="a"><span class="r">S-1</span><span class="tx ed">Corpo da requisição sem limite</span><span class="fim"><span class="chip cheio">Corrigido</span>limite de 64 KB, resposta 413</span></li>
+      <li class="a"><span class="r">S-2</span><span class="tx ed">JSON aninhado dava erro 500</span><span class="fim"><span class="chip cheio">Corrigido</span>agora responde 400</span></li>
+      <li class="a"><span class="r">S-3</span><span class="tx ed">O tempo do login revelava quem existe</span><span class="fim"><span class="chip cheio">Corrigido</span>hash falso no login inexistente</span></li>
+      <li class="a"><span class="r">S-4</span><span class="tx ed">O simulador seguia redirecionamento levando o token</span><span class="fim"><span class="chip cheio">Corrigido</span>não segue mais</span></li>
+      <li class="a"><span class="r">S-5</span><span class="tx ed">Token passado em <span class="d">--token</span></span><span class="fim"><span class="chip">Aceito</span>o Guia indica a variável de ambiente</span></li>
+    </ul>
+    <p class="p a" style="left:120px;top:880px;width:1680px">Os cinco achados são de <b>severidade baixa</b>. <b>bandit:</b> nenhum achado alto. <b>pip-audit:</b> nenhuma vulnerabilidade conhecida. <span class="mudo">Revisão de <span class="d">08/11/2026</span>.</span></p>
+    <aside class="notas"><p>Fiz também uma revisão de segurança: cinco achados, todos de severidade baixa. Quatro foram corrigidos: corpo sem limite, JSON aninhado que dava 500, tempo do login que revelava quem existe, e o simulador que seguia redirecionamento levando o token.</p><p>O quinto, o token na linha de comando, aceitei: o Guia manda usar a variável de ambiente. O bandit e o pip-audit não apontaram nada alto nem vulnerabilidade conhecida.</p><p class="cuid"><b>Conferir no ensaio:</b> rodar de novo o bandit, o pip-audit e <span class="d">tests/test_seguranca.py</span> (o bandit e o pip-audit não estão no venv: <span class="d">pip install -r requirements-dev.txt</span>). Se houver achado novo, mude a tabela e a data.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 13: REPRODUÇÃO PELO GUIA (bloco 5) ===== -->
+  <section class="slide" id="s13" aria-label="Reprodução pelo Guia">
+    <h2 class="t a">Reprodução <em>pelo Guia</em></h2>
+    <div class="elo seta a" style="top:384px">
+      <div class="no"><h3>Clone limpo</h3><i class="ponta"></i></div>
+      <div class="no"><h3>Venv novo</h3><i class="ponta"></i></div>
+      <div class="no eu"><h3>Só o Guia</h3></div>
+    </div>
+    <div class="linhas a" style="left:120px;top:560px;width:1680px">
+      <div class="ln" style="--c:230px"><h3><span class="d" style="font-size:36px">08/11</span></h3><p class="ed mudo">Telas da Aula 14: 382 testes passaram, e o passo 11 travou no PowerShell.</p></div>
+      <div class="ln" style="--c:230px"><h3><span class="d" style="font-size:36px">10/11</span></h3><p class="ed">Telas novas, commit <span class="d">dad318b</span>: <b>528 testes passaram e nenhum passo travou</b>. Quatro passos ficaram ambíguos, e o Guia foi ajustado.</p></div>
+    </div>
+    <p class="p mudo a" style="left:120px;top:900px;width:1680px;font-size:30px">Quem reproduziu fui eu. Isso prova que o Guia funciona, não que alguém de fora o seguiria sem ajuda.</p>
+    <aside class="notas"><p>A reprodução pelo Guia, num clone limpo, é o critério do Incremento 3. Refiz em 10 de novembro, com as telas novas: 528 testes passaram e nenhum passo travou. Quatro ficaram ambíguos, e o Guia já foi ajustado. Quem reproduziu fui eu, não outra pessoa.</p><p class="cuid"><b>Esta fala é mais nova que a do roteiro-demo-day.md:</b> a reprodução com as telas novas saiu em 10/11 (<span class="d">docs/evidencias/reproducao-v1.md</span>, commit <span class="d">dad318b</span>), e os ajustes entraram no Guia em <span class="d">5be0a2b</span>. Se refizer antes da v1.0, troque a data, o commit e o resultado.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 14: O QUE MUDOU DESDE A AULA 14 (bloco 6) ===== -->
+  <section class="slide" id="s14" aria-label="O que mudou desde a Aula 14">
+    <h2 class="t a" style="font-size:100px">O que mudou <em>desde a Aula 14</em></h2>
+    <figure class="quadro a" style="left:120px;top:376px;width:760px">
+      <b class="rv"></b>
+      <div class="janela q" style="width:760px;height:475px"><img src="../evidencias/07-mapa-perdido.png" style="width:760px" alt="Mapa da Operação Bravo na Aula 14: fundo claro do OpenStreetMap, a Coruja perdida e a lista ao lado"></div>
+    </figure>
+    <figure class="quadro a" style="left:1040px;top:376px;width:760px">
+      <b class="rv"></b>
+      <div class="janela q" style="width:760px;height:475px"><img src="../evidencias/v1/07-mapa-perdido.png" style="width:760px" alt="Mapa da Operação Bravo agora: moldura preta, faixa com a contagem por estado e a Coruja perdida com colchetes e o tempo desde o último sinal">
+        <b class="mrc" style="left:53%;top:3%">1</b><b class="mrc" style="left:70%;top:21%">2</b><b class="mrc" style="left:28.5%;top:72.8%">3</b></div>
+    </figure>
+    <p class="cab a" style="left:120px;top:882px">Aula 14 · 10/11</p>
+    <p class="p a" style="left:120px;top:942px;width:760px;font-size:30px"><b>Os botões têm os mesmos nomes.</b></p>
+    <p class="cab a" style="left:1040px;top:882px">Agora</p>
+    <p class="p a" style="left:1040px;top:940px;width:760px;font-size:26px;line-height:1.5"><b class="mrc i">1</b>Moldura preta <b class="mrc i" style="margin-left:14px">2</b>Faixa com a contagem por estado<br><b class="mrc i">3</b>Perdido com colchetes e o tempo desde o último sinal</p>
+    <aside class="notas"><p>O que mudou desde a Aula 14 foi a identidade das telas. À esquerda, o que mostrei em novembro. À direita, a versão atual: moldura preta, uma faixa com a contagem por estado acima do mapa, e o perdido com colchetes e o tempo desde o último sinal. Os botões têm os mesmos nomes.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 15: LIMITES (bloco 7) ===== -->
+  <section class="slide" id="s15" aria-label="Limites">
+    <h2 class="t a">Limites</h2>
+    <p class="t a" style="top:372px;font-size:96px;line-height:.98;white-space:normal;width:1680px">Validação com a federação: ainda não aconteceu e <em>não tem data</em>.</p>
+    <ul class="marcos a" style="left:120px;top:690px;width:1680px;grid-template-columns:repeat(3,1fr)">
+      <li class="ed">Quem executou os roteiros fui eu, no papel de organizador.</li>
+      <li class="ed">Os sinais são simulados, e os tempos vieram de script.</li>
+      <li class="ed">Falta definir por quanto tempo guardar as posições (LGPD).</li>
+    </ul>
+    <aside class="notas"><p>Os limites. A pendência principal é a validação com a federação: ainda não aconteceu e não tem data. Quem executou os roteiros fui eu, no papel de organizador, então os tempos medem o fluxo, não a primeira impressão de um organizador real.</p><p>Os sinais são simulados. Falta definir por quanto tempo guardar as posições, porque posição de pessoa é dado pessoal, pela LGPD. E o fundo do mapa precisa de internet.</p><p class="cuid"><b>Conferir no ensaio:</b> a situação da federação continua a de 08/11/2026. Só mude o slide e a fala se ela tiver mudado.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 16: PRÓXIMOS PASSOS (bloco 7) ===== -->
+  <section class="slide" id="s16" aria-label="Próximos passos">
+    <h2 class="t a">Próximos passos</h2>
+    <div class="a">
+      <svg class="liga" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path class="trac" d="M720 408 C 770 408, 780 470, 830 470"/>
+        <path class="trac" d="M720 528 C 770 528, 780 474, 830 474"/>
+        <path d="M1370 472 L 1452 472"/>
+        <path class="ponta" d="M1474 472 L 1450 460 L 1450 484 Z"/>
+      </svg>
+      <p class="cx trac" style="left:120px;top:370px;width:600px">App de celular</p>
+      <p class="cx trac" style="left:120px;top:490px;width:600px">Gateway MeshTracker, por MQTT</p>
+      <p class="cx" style="left:850px;top:404px;width:520px">O mesmo contrato HTTP<span class="d">POST /api/v1/sinais</span></p>
+      <p class="cent" style="left:1500px;top:418px"><i></i><span>MeshTracker<br>Central</span></p>
+      <p class="p" style="left:120px;top:618px;font-size:28px"><span class="chip trac">Nada disso está pronto</span></p>
+    </div>
+    <ul class="marcos a" style="left:120px;top:752px;width:1680px;grid-template-columns:repeat(3,1fr)">
+      <li class="ed"><b>Conversar com a federação:</b> é o que falta para saber se o problema é real. Sem data.</li>
+      <li class="ed"><b>Prazo de guarda:</b> definir por quanto tempo guardar as posições.</li>
+      <li class="ed"><b>Tiles offline:</b> hoje o fundo do mapa precisa de internet.</li>
+    </ul>
+    <aside class="notas"><p>Os próximos passos. Um app de celular, ou um gateway MeshTracker que recebe os sinais por MQTT, enviando ao mesmo contrato HTTP. Nada disso está pronto, e não testei com dispositivo real. A hipótese 4 diz que trocar a fonte não muda a regra.</p><p>E conversar com a federação, que é o que falta para saber se o problema é real. Obrigado.</p></aside>
+  </section>
+
+  <!-- ===== SLIDE 17: OBRIGADO (depois dos 10 minutos) ===== -->
+  <section class="slide" id="s17" aria-label="Obrigado. Perguntas?">
+    <h2 class="t s17-tit a">Obrigado.</h2>
+    <p class="t s17-sub a" style="left:124px"><em>Perguntas?</em></p>
+    <div class="pistas a">
+      <div><span>Código</span><span class="d">tag v1.0, planejada para 08/12</span></div>
+      <div><span>API</span><span class="d">docs/api.md</span></div>
+      <div><span>Para reproduzir</span><span class="d">docs/guia-de-reproducao.md</span></div>
+      <div><span>Evidências</span><span class="d">docs/evidencias/</span></div>
+    </div>
+    <aside class="notas"><p>Perguntas, à parte, depois dos 10 minutos. Pistas na tela: o código na tag v1.0; a API em docs/api.md; o passo a passo em docs/guia-de-reproducao.md; os prints e as medições em docs/evidencias/.</p><p class="cuid"><b>Conferir no ensaio:</b> a tag v1.0 existe e o app roda dela? Se sim, troque a pista por "tag v1.0"; se não, pelo ramo integrado.</p><p class="cuid"><b>Perguntas prováveis</b> (respostas em "Perguntas prováveis", no roteiro): perfil e inscrição separados; Flask e não MEVN; HTTP e não MQTT; como R2 e R3 são garantidas; como se testa o tempo; consentimento e LGPD; segurança; por que sinais simulados; validação com um organizador (não houve); o que mudou nas telas; reprodução pelo Guia; quando o MQTT entra.</p></aside>
   </section>
 
   <div id="varre" aria-hidden="true"></div>
@@ -368,17 +671,19 @@ html.estatico .ae::after{opacity:.35;transform:scale(1.4)}
 </div>
 
 <!-- Painel de notas do apresentador (tecla N): fica fora do palco -->
-<div id="painel" aria-live="polite"><h4></h4><div class="txt"></div></div>
+<div id="painel" aria-live="polite"><p class="cab-notas"></p><div class="txt"></div></div>
 
 <script src="vendor/motion.js"></script>
 <script>
 /* ===========================================================
-   CARTA DE CAMPO: navegacao, transicao e notas
+   CARTA DE CAMPO: navegação, transição, passos e notas
    Troca de slide = deslocar a carta para outro setor (Motion).
+   Slides de demo têm dois passos: hipótese e meta antes da troca de aba, resultado na volta.
    =========================================================== */
 const { animate, stagger, cubicBezier } = Motion;
 const P = new URLSearchParams(location.search);
-const ESTATICO = P.has('estatico');
+const ESTATICO = P.has('estatico');      /* sem animação: prints e PDF */
+const ANTES = P.has('antes');            /* com ?estatico, abre os slides de demo no passo 1 */
 const REDUZ = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -388,26 +693,42 @@ const eIO = cubicBezier(.65, 0, .35, 1), eOut = cubicBezier(.16, 1, .3, 1), eIn 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 if (ESTATICO) document.documentElement.classList.add('estatico');
 
-/* Um setor por slide: rumo do emblema, posicao do emblema [x,y,escala], tom do anel e
-   variante das curvas de nivel [x,y,giro,escala,opacidade]. */
+/* Vistas: um slide comum é uma vista; um slide de demo, uma por passo. */
+const V = [];
+slides.forEach((s, i) => { const np = +s.dataset.passos || 0; if (np) for (let p = 1; p <= np; p++) V.push({ s: i, p }); else V.push({ s: i, p: 0 }); });
+const primeira = i => V.findIndex(v => v.s === i);
+
+/* Um setor por slide: rumo do emblema (só o giro da seta, sem número na tela), posição do emblema [x,y,escala],
+   tom do anel, variante das curvas de nível [x,y,giro,escala,opacidade] e a janela de tempo do roteiro (b, j). */
 const GRANDE = [1500, 236, 1], PEQ = [118, 62, .3];
 const SET = [
-  { rumo: 38,  emb: GRANDE, tom: 1, v: [0, 0, 0, 1, .55] },
-  { rumo: 118, emb: PEQ,    tom: 0, v: [-150, 240, 24, .9, .34] },
-  { rumo: 212, emb: PEQ,    tom: 1, v: [130, -170, -38, 1.05, .34] },
-  { rumo: 287, emb: PEQ,    tom: 0, v: [-430, 110, 64, .95, .32] },
-  { rumo: 341, emb: PEQ,    tom: 0, v: [90, 300, -80, 1.1, .3] },
-  { rumo: 76,  emb: PEQ,    tom: 0, v: [180, 380, 112, .8, .32] },
-  { rumo: 0,   emb: GRANDE, tom: 0, v: [0, 0, 180, 1, .55] },
+  { rumo: 38,  emb: GRANDE, tom: 1, v: [0, 0, 0, 1, .55],           b: 'MOTIVO',      j: '0:00–1:00' },
+  { rumo: 96,  emb: PEQ,    tom: 0, v: [-150, 240, 24, .9, .34],    b: 'MOTIVO',      j: '0:00–1:00' },
+  { rumo: 152, emb: PEQ,    tom: 0, v: [130, -170, -38, 1.05, .32], b: 'HIPÓTESES',   j: '1:00–1:55' },
+  { rumo: 205, emb: PEQ,    tom: 0, v: [-430, 110, 64, .95, .32],   b: 'HIPÓTESES',   j: '1:00–1:55' },
+  { rumo: 251, emb: PEQ,    tom: 0, v: [90, 300, -80, 1.1, .3],     b: 'ADR',         j: '1:55–4:05' },
+  { rumo: 290, emb: PEQ,    tom: 0, v: [180, 380, 112, .8, .3],     b: 'ADR',         j: '1:55–4:05' },
+  { rumo: 322, emb: PEQ,    tom: 0, v: [-260, -120, 150, 1, .3],    b: 'ADR',         j: '1:55–4:05' },
+  { rumo: 15,  emb: PEQ,    tom: 0, v: [240, 60, -150, .9, .32],    b: 'DEMO H1',     j: '4:05–5:15' },
+  { rumo: 118, emb: PEQ,    tom: 1, v: [-80, 200, 200, 1.05, .34],  b: 'DEMO H2',     j: '5:15–6:30' },
+  { rumo: 176, emb: PEQ,    tom: 0, v: [320, -220, -200, .95, .3],  b: 'DEMO H3 E H4', j: '6:30–7:10' },
+  { rumo: 233, emb: PEQ,    tom: 0, v: [-380, 280, 250, .85, .3],   b: 'QUALIDADE',   j: '7:10–8:25' },
+  { rumo: 268, emb: PEQ,    tom: 0, v: [60, -60, -260, 1.15, .28],  b: 'QUALIDADE',   j: '7:10–8:25' },
+  { rumo: 307, emb: PEQ,    tom: 0, v: [200, 260, 300, .9, .3],     b: 'QUALIDADE',   j: '7:10–8:25' },
+  { rumo: 341, emb: PEQ,    tom: 0, v: [-200, 40, -320, 1, .3],     b: 'O QUE MUDOU', j: '8:25–8:55' },
+  { rumo: 52,  emb: PEQ,    tom: 0, v: [380, 140, 350, .9, .32],    b: 'LIMITES',     j: '8:55–10:00' },
+  { rumo: 84,  emb: PEQ,    tom: 0, v: [-60, -260, -380, 1.1, .3],  b: 'LIMITES',     j: '8:55–10:00' },
+  { rumo: 0,   emb: GRANDE, tom: 0, v: [0, 0, 180, 1, .55],         b: 'PERGUNTAS',   j: 'DEPOIS DE 10:00' },
 ];
-const rotulo = i => `SETOR 0${i + 1}/0${N} · RUMO ${String(SET[i].rumo).padStart(3, '0')}°`;
+const pad = n => String(n).padStart(2, '0');
+const rotulo = i => `${pad(i + 1)}/${pad(N)} · ${SET[i].b} · ${SET[i].j}`;
 const fmt = v => String(Math.round(v));
 const cvT = (v, dx = 0) => `translate(${v[0] + dx}px,${v[1]}px) rotate(${v[2]}deg) scale(${v[3]})`;
 const embT = e => `translate(${e[0]}px,${e[1]}px) scale(${e[2]})`;
 
-let atual = -1, gx = 0, ang = 0, emCurso = null;
+let atual = -1, gx = 0, ang = 0, emCurso = null;   /* atual: índice da vista */
 
-/* Estado final da carta para o slide i (usado ao terminar, no ?estatico e na impressao). */
+/* Estado final da carta para o slide i (usado ao terminar, no ?estatico e na impressão). */
 function pintar(i, R = fundo, g = gx) {
   const s = SET[i];
   $('.grade', R).style.transform = `translate3d(${g % 240}px,0,0)`;
@@ -418,35 +739,44 @@ function pintar(i, R = fundo, g = gx) {
   $('.crd', R).style.transform = `translateX(${s.emb[2] < 1 ? 102 : 0}px)`;
   $('.leitura', R).textContent = rotulo(i);
 }
-function limpar(sec) {
-  $$('.a,.q,.b,.fio', sec).forEach(e => { e.style.opacity = ''; e.style.transform = ''; e.style.clipPath = ''; });
-  $$('[data-conta]', sec).forEach(e => e.textContent = fmt(e.dataset.conta));
+function limpar(raiz) {
+  $$('.a,.q,.b,.fio', raiz).forEach(e => { e.style.opacity = ''; e.style.transform = ''; e.style.clipPath = ''; });
+  $$('[data-conta]', raiz).forEach(e => e.textContent = fmt(e.dataset.conta));
 }
-function finalizar(i) {
+/* Só entra o que está no passo visível do slide. */
+const doPasso = sec => e => { const g = e.closest('[data-s]'); return !g || g.dataset.s === sec.dataset.passo; };
+function progresso() {
+  const v = V[atual], np = +slides[v.s].dataset.passos || 0;
+  $('#escala i').style.width = ((v.s + (np ? v.p / np : 1)) / N * 100) + '%';
+}
+function finalizar(i, p) {
   slides.forEach((s, k) => {
     s.classList.toggle('active', k === i); s.classList.remove('saindo');
     s.style.clipPath = ''; s.style.opacity = ''; s.setAttribute('aria-hidden', k !== i);
   });
+  if (p) slides[i].dataset.passo = p;
   limpar(slides[i]);
   varre.style.opacity = 0;
   gx = gx % 240; ang = SET[i].rumo + 360 * Math.round((ang - SET[i].rumo) / 360);
   pintar(i);
-  $('#escala i').style.width = ((i + 1) / N * 100) + '%';
+  progresso();
 }
 function concluir() {
   if (!emCurso) return;
-  const t = emCurso; emCurso = null; clearTimeout(t.guarda);
+  const t = emCurso; emCurso = null; clearTimeout(t.guarda); clearTimeout(t.troca);
   t.ctrls.forEach(c => { try { c.complete(); } catch (_) { try { c.stop(); } catch (__) {} } });
-  finalizar(t.para);
+  finalizar(t.para, t.passo);
 }
 
-/* Entradas internas do slide novo: sequencia, quadros por clip-path, barras e contagens. */
-function entradas(sn, ctrls, atraso = .22) {
-  const as = $$('.a', sn), qs = $$('.q', sn), bs = $$('.b', sn), cs = $$('[data-conta]', sn);
+/* Entradas internas: sequência, quadros por clip-path, barras e contagens. */
+function entradas(sec, ctrls, atraso = .22, raiz = sec) {
+  const ok = doPasso(sec);
+  const as = $$('.a', raiz).filter(ok), qs = $$('.q', raiz).filter(ok), bs = $$('.b', raiz).filter(ok);
+  const fs = $$('.fio', raiz).filter(ok), cs = $$('[data-conta]', raiz).filter(ok);
   as.forEach(e => { e.style.opacity = 0; e.style.transform = 'translateY(26px)'; });
   qs.forEach(e => e.style.clipPath = 'inset(0 0 100% 0)');
   bs.forEach(e => e.style.transform = 'scaleX(0)');
-  $$('.fio', sn).forEach(e => e.style.transform = 'scaleY(0)');
+  fs.forEach(e => e.style.transform = 'scaleY(0)');
   cs.forEach(e => e.textContent = '0');
   if (as.length) ctrls.push(animate(as, { opacity: [0, 1], y: [26, 0] },
     { duration: .5, ease: [.16, 1, .3, 1], delay: stagger(Math.min(.07, .3 / as.length), { startDelay: atraso }) }));
@@ -454,15 +784,15 @@ function entradas(sn, ctrls, atraso = .22) {
     { duration: .7, ease: [.16, 1, .3, 1], delay: stagger(.12, { startDelay: atraso + .1 }) }));
   if (bs.length) ctrls.push(animate(bs, { scaleX: [0, 1] },
     { duration: .5, ease: [.16, 1, .3, 1], delay: stagger(.02, { startDelay: atraso + .1 }) }));
-  $$('.fio', sn).forEach(e => ctrls.push(animate(e, { scaleY: [0, 1] }, { duration: .7, delay: atraso + .1, ease: [.16, 1, .3, 1] })));
+  fs.forEach(e => ctrls.push(animate(e, { scaleY: [0, 1] }, { duration: .7, delay: atraso + .1, ease: [.16, 1, .3, 1] })));
   cs.forEach((e, k) => ctrls.push(animate(0, +e.dataset.conta, {
     duration: .6, delay: atraso + .1 + k * .02, ease: eOut, onUpdate: v => e.textContent = fmt(v) })));
 }
 
-/* A transicao: linha de varredura + clip-path; grade e curvas deslizam (parallax);
-   curvas se apagam e se redesenham; leitura embaralha os digitos; emblema gira (spring). */
-function transicao(de, para, d) {
-  const t = { para, ctrls: [] }; emCurso = t;
+/* A transição: linha de varredura + clip-path; grade e curvas deslizam (parallax);
+   curvas se apagam e se redesenham; a leitura embaralha os dígitos; o emblema gira (spring). */
+function transicao(de, para, d, passo) {
+  const t = { para, passo, ctrls: [] }; emCurso = t;
   const sa = slides[de], sn = slides[para], ctrls = t.ctrls;
   const A = de >= 0 ? SET[de] : null, B = SET[para];
   const g0 = gx, GRADE = 560, DERIVA = 130, TROCA = A ? .4 : 0;
@@ -471,6 +801,7 @@ function transicao(de, para, d) {
   ang = A ? ang + delta : B.rumo; const a1 = ang;
   let trocou = false;
 
+  if (passo) sn.dataset.passo = passo;
   sn.style.clipPath = d > 0 ? 'inset(0 100% 0 0)' : 'inset(0 0 0 100%)';
   slides.forEach(s => { if (s !== sn && s !== sa) s.classList.remove('active'); });
   if (sa) { sa.classList.remove('active'); sa.classList.add('saindo'); }
@@ -493,7 +824,7 @@ function transicao(de, para, d) {
       cv.style.transform = cvT(A.v, -d * DERIVA * eIn(q));
       cv.style.opacity = A.v[4] * (1 - .6 * q);
       caminhos.forEach((c, k) => c.style.strokeDashoffset = -eIn(clamp((q - k * .09) / .55)));
-    } else {                                          /* redesenha as do setor novo, em outra posicao */
+    } else {                                          /* redesenha as do setor novo, em outra posição */
       const q = (p - TROCA) / (1 - TROCA);
       if (!trocou) { trocou = true; cv.style.opacity = B.v[4]; }
       cv.style.transform = cvT(B.v, d * DERIVA * (1 - eOut(q)));
@@ -505,7 +836,7 @@ function transicao(de, para, d) {
     const e0 = A ? A.emb : [B.emb[0] + 160, B.emb[1], B.emb[2]], f = eIO(clamp(p / .9));
     $('.emb', fundo).style.transform = embT(e0.map((v, k) => v + (B.emb[k] - v) * f));
     $('.crd', fundo).style.transform = `translateX(${(A && A.emb[2] < 1 ? 102 : 0) + ((B.emb[2] < 1 ? 102 : 0) - (A && A.emb[2] < 1 ? 102 : 0)) * f}px)`;
-    const r = clamp((p - .08) / .8) * alvo.length;     /* embaralha os digitos ate o rotulo do setor */
+    const r = clamp((p - .08) / .8) * alvo.length;     /* embaralha os dígitos até a leitura do setor */
     $('.leitura', fundo).textContent = [...alvo].map((c, k) => k < r || !/\d/.test(c) ? c : Math.floor(Math.random() * 10)).join('');
   };
   ctrls.push(animate(0, 1, { duration: .95, ease: 'linear', onUpdate: quadro }));
@@ -513,16 +844,33 @@ function transicao(de, para, d) {
     onUpdate: v => $('.seta', fundo).style.transform = `rotate(${v}deg)` }));
   fim(t);
 }
-/* Termina quando todas as animacoes acabam; a guarda conclui a troca se alguma travar (aba oculta, por exemplo). */
+/* Termina quando todas as animações acabam; a guarda conclui a troca se alguma travar (aba oculta, por exemplo). */
 function fim(t) {
   Promise.all(t.ctrls).then(() => { if (emCurso === t) concluir(); });
   t.guarda = setTimeout(() => { if (emCurso === t) concluir(); }, 2200);
 }
 
-/* Reduced motion: so um fade curto entre os slides. */
-function reduzido(de, para) {
-  const t = { para, ctrls: [] }; emCurso = t;
+/* Troca de passo no mesmo slide: o passo que sai sobe e some, o que entra usa as mesmas entradas. */
+function trocarPasso(i, p, d) {
+  const sec = slides[i], t = { para: i, passo: p, ctrls: [] }; emCurso = t;
+  const g0 = $(`[data-s="${sec.dataset.passo}"]`, sec), sai = g0 ? $$('.a', g0) : [];
+  if (sai.length) t.ctrls.push(animate(sai, { opacity: 0, y: d > 0 ? -18 : 18 }, { duration: .2, ease: eIn }));
+  t.guarda = setTimeout(() => { if (emCurso === t) concluir(); }, 2200);
+  t.troca = setTimeout(() => {
+    if (emCurso !== t) return;
+    t.ctrls.splice(0);            /* a saída já acabou; sem isto, o complete() do concluir a gravaria de novo (opacidade 0) */
+    if (g0) limpar(g0);
+    sec.dataset.passo = p;
+    entradas(sec, t.ctrls, .04, $(`[data-s="${p}"]`, sec));
+    Promise.all(t.ctrls).then(() => { if (emCurso === t) concluir(); });
+  }, 210);
+}
+
+/* Reduced motion: só um fade curto entre os slides. */
+function reduzido(de, para, passo) {
+  const t = { para, passo, ctrls: [] }; emCurso = t;
   const sa = slides[de], sn = slides[para];
+  if (passo) sn.dataset.passo = passo;
   slides.forEach(s => { if (s !== sn && s !== sa) s.classList.remove('active'); });
   if (sa) { sa.classList.remove('active'); sa.classList.add('saindo'); t.ctrls.push(animate(sa, { opacity: [1, 0] }, { duration: .2 })); }
   sn.classList.add('active'); sn.removeAttribute('aria-hidden'); sn.style.opacity = 0;
@@ -532,18 +880,28 @@ function reduzido(de, para) {
 }
 
 function ir(n) {
-  n = clamp(n, 0, N - 1);
+  n = clamp(n, 0, V.length - 1);
   if (n === atual) return;
   concluir();
-  const de = atual; atual = n;
-  history.replaceState(null, '', location.pathname + location.search + '#' + (n + 1));
+  const de = atual >= 0 ? V[atual] : null, pa = V[n], d = n > atual ? 1 : -1;
+  atual = n;
+  history.replaceState(null, '', location.pathname + location.search + '#' + (pa.s + 1));
   notas();
-  if (ESTATICO) { gx = -n * 400; ang = SET[n].rumo; finalizar(n); return; }
-  if (REDUZ.matches) { de < 0 ? (gx = -n * 400, ang = SET[n].rumo, finalizar(n)) : reduzido(de, n); return; }
-  transicao(de, n, n > de ? 1 : -1);
+  if (ESTATICO || (REDUZ.matches && (!de || de.s === pa.s))) { gx = -pa.s * 400; ang = SET[pa.s].rumo; finalizar(pa.s, pa.p); return; }
+  if (de && de.s === pa.s) { trocarPasso(pa.s, pa.p, d); return; }
+  if (REDUZ.matches) { de ? reduzido(de.s, pa.s, pa.p) : finalizar(pa.s, pa.p); return; }
+  transicao(de ? de.s : -1, pa.s, d, pa.p);
 }
 const lerHash = () => { const m = /^#(\d+)$/.exec(location.hash); return clamp(m ? +m[1] : 1, 1, N) - 1; };
-addEventListener('hashchange', () => ir(lerHash()));
+addEventListener('hashchange', () => { const si = lerHash(); if (si !== V[atual].s) ir(primeira(si)); });
+
+/* Dois comandos em menos de TRAVA ms valem um só: o passo 2 de uma demo não é pulado por um duplo clique do passador. */
+const TRAVA = 380; let ultimo = -1e9;
+function comando(delta) {
+  const t = performance.now();
+  if (t - ultimo < TRAVA) return;
+  ultimo = t; ir(atual + delta);
+}
 
 /* ----- Palco escalado por inteiro (nunca reflow) ----- */
 function escala() {
@@ -553,19 +911,19 @@ function escala() {
 }
 addEventListener('resize', escala);
 
-/* ----- Notas do apresentador (tecla N) ----- */
+/* ----- Notas do apresentador (tecla N): as do passo, nos slides de demo ----- */
 function notas() {
-  $('h4', painel).textContent = `Slide ${atual + 1} de ${N} · notas`;
-  $('.txt', painel).innerHTML = $('.notas', slides[atual]).innerHTML;
+  const v = V[atual], s = slides[v.s], np = +s.dataset.passos || 0;
+  const nts = $$('.notas', s), nt = v.p ? nts.find(a => +a.dataset.p === v.p) : nts[0];
+  $('.cab-notas', painel).textContent = `Slide ${v.s + 1} de ${N}` + (v.p ? `, passo ${v.p} de ${np}` : '') + ' · notas';
+  $('.txt', painel).innerHTML = nt ? nt.innerHTML : '';
 }
-function alternarNotas() {
-  document.documentElement.classList.toggle('com-notas'); escala();
-}
+function alternarNotas() { document.documentElement.classList.toggle('com-notas'); escala(); }
 
-/* ----- Edicao de texto na hora (tecla E), guardada no navegador ----- */
-const EDIT = $$('.t,.p,.dec h3,.dec p,.itens li,.rota li,.lista li,figcaption');
+/* ----- Edição de texto na hora (tecla E), guardada no navegador ----- */
+const EDIT = $$('.slide .t,.slide .p,.slide .ed');
 const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return h; };
-const chave = (e, k) => `mt-campo:${k}:${hash(e.dataset.orig)}`;
+const chave = (e, k) => `mt-campo-dd:${k}:${hash(e.dataset.orig)}`;
 EDIT.forEach((e, k) => {
   e.dataset.orig = e.innerHTML;
   try { const v = localStorage.getItem(chave(e, k)); if (v) e.innerHTML = v; } catch (_) {}
@@ -576,7 +934,7 @@ function alternarEdicao() {
   EDIT.forEach(e => on ? e.setAttribute('contenteditable', 'true') : e.removeAttribute('contenteditable'));
 }
 
-/* ----- Teclado (setas, espaco, PageUp/PageDown de passador, Home/End), clique e toque ----- */
+/* ----- Teclado (setas, espaço, PageUp/PageDown de passador, Home/End), clique e toque ----- */
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key, editando = e.target.isContentEditable;
@@ -585,34 +943,35 @@ addEventListener('keydown', e => {
   if (k === 'Escape' && document.documentElement.classList.contains('editando')) { alternarEdicao(); return; }
   if (editando) return;
   const prox = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'], ant = ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'];
-  if (prox.includes(k)) { e.preventDefault(); ir(atual + 1); }
-  else if (ant.includes(k)) { e.preventDefault(); ir(atual - 1); }
+  if (prox.includes(k)) { e.preventDefault(); if (!e.repeat) comando(1); }
+  else if (ant.includes(k)) { e.preventDefault(); if (!e.repeat) comando(-1); }
   else if (k === 'Home') { e.preventDefault(); ir(0); }
-  else if (k === 'End') { e.preventDefault(); ir(N - 1); }
+  else if (k === 'End') { e.preventDefault(); ir(V.length - 1); }
 });
 addEventListener('click', e => {
   if (e.target.closest?.('#painel,[contenteditable],a') || document.documentElement.classList.contains('editando')) return;
   if (getSelection().toString()) return;
-  ir(e.clientX < innerWidth * .25 ? atual - 1 : atual + 1);
+  comando(e.clientX < innerWidth * .25 ? -1 : 1);
 });
 let tx = null;
 addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
 addEventListener('touchend', e => {
   if (tx === null) return;
   const dx = e.changedTouches[0].clientX - tx; tx = null;
-  if (Math.abs(dx) > 50) ir(atual + (dx < 0 ? 1 : -1));
+  if (Math.abs(dx) > 50) comando(dx < 0 ? 1 : -1);
 });
 
-/* ----- Impressao (plano B em PDF): cada slide leva a sua propria carta ----- */
+/* ----- Impressão (plano B em PDF): cada slide leva a sua carta; os slides de demo saem no passo 2 ----- */
 addEventListener('beforeprint', () => slides.forEach((s, i) => {
+  limpar(s);
   const c = fundo.cloneNode(true); c.removeAttribute('id'); c.classList.add('fundo-imp');
   pintar(i, c, -i * 400); s.prepend(c);
 }));
 addEventListener('afterprint', () => $$('.fundo-imp').forEach(e => e.remove()));
 
-/* ----- Partida ----- */
+/* ----- Partida: o #n abre o slide n; com ?estatico, os slides de demo abrem no passo 2 (ou no 1, com &antes) ----- */
 escala();
-ir(lerHash());
+(() => { const si = lerHash(); let v = primeira(si); if (ESTATICO && !ANTES && V[v].p) v += (+slides[si].dataset.passos - 1); ir(v); })();
 </script>
 </body>
 </html>
